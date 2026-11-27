@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ivory: #fbf8f5;
+  --color-porcelain: #f5eee9;
+  --color-nude: #ecdfd6;
+  --color-blush: #e3c7bf;
+  --color-rose: #c99b8f;
+  --color-rose-deep: #94604f; /* AA sobre branco e marfim */
+  --color-taupe: #836c55;
+  --color-ink: #2f2926;
+  --color-cocoa: #5b4f49;
+  --color-muted: #7a6d66;
+  --color-line: #e7ddd5;
+  --color-sand: #efe5da;
+
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Jost Variable', 'Jost', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl2: 1.25rem;
+  --shadow-soft: 0 10px 40px -18px rgb(91 79 73 / 0.28);
+  --shadow-card: 0 1px 2px rgb(47 41 38 / 0.04), 0 8px 24px -12px rgb(91 79 73 / 0.18);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.5s ease both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-weight: 380;
+  }
+  .font-display, .display {
+    font-variant-numeric: lining-nums;
+  }
+  ::selection {
+    @apply bg-blush text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rose-deep);
+    outline-offset: 2px;
+  }
+  input, select, textarea, button {
+    font: inherit;
+  }
+}
+
+@utility display {
+  @apply font-display font-medium tracking-[0.18em] uppercase;
+}
+@utility eyebrow {
+  @apply text-[0.7rem] font-medium tracking-[0.32em] uppercase text-taupe;
+}
+@utility hairline {
+  @apply h-px w-16 bg-taupe/70;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium tracking-[0.12em] uppercase transition duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-ink text-ivory hover:bg-cocoa active:scale-[0.98];
+}
+@utility btn-rose {
+  @apply btn bg-rose-deep text-white hover:bg-rose active:scale-[0.98];
+}
+@utility btn-outline {
+  @apply btn border border-ink/20 bg-white/60 text-ink hover:border-ink/50 hover:bg-white;
+}
+@utility btn-ghost {
+  @apply btn px-4 text-cocoa hover:bg-porcelain;
+}
+@utility btn-light {
+  @apply btn bg-ivory text-ink hover:bg-white active:scale-[0.98];
+}
+@utility link-quiet {
+  @apply inline-flex items-center gap-1 text-sm text-rose-deep underline-offset-4 transition hover:text-ink hover:underline;
+}
+@utility section-y {
+  @apply py-20 md:py-28;
+}
+@utility btn-sm {
+  @apply px-4 py-2 text-xs;
+}
+@utility card {
+  @apply rounded-xl2 border border-line bg-white shadow-card;
+}
+@utility field {
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70 transition focus:border-rose focus:outline-none focus:ring-4 focus:ring-blush/40;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-medium tracking-[0.14em] uppercase text-cocoa;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-medium whitespace-nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
