@@ -537,6 +537,11 @@ grant select on public.appointments, public.payments, public.audit_log to authen
 
 grant usage on schema private to authenticated;
 
+-- Leitura do conteúdo público pelo servidor (chave secreta / service_role).
+-- Explícito porque projetos novos do Supabase podem não conceder acesso automático às tabelas.
+grant usage on schema public to service_role;
+grant select on public.settings, public.services, public.gallery_images, public.business_hours to service_role;
+
 create policy admin_users_self on public.admin_users for select to authenticated
   using (user_id = auth.uid() or private.is_owner());
 
