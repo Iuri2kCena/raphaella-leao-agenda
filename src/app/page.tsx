@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarHeart, Clock, MapPin, Sparkles } from 'lucide-react';
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getBusinessHours, getGallery, getSettings } from '@/lib/public-data';
-import { formatBRL, formatDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
+import { formatBRL, serviceDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
 import { instagramHandle, parseRules, safeHttpsUrl, text } from '@/lib/site';
 import { InstagramIcon, WhatsAppIcon } from '@/components/site/brand-icons';
 import { Reveal } from '@/components/site/reveal';
@@ -191,7 +191,7 @@ export default async function HomePage() {
                           {s.description && <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-cocoa">{s.description}</p>}
                           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                             <span className="font-medium text-ink">{formatBRL(s.price)}</span>
-                            <span className="flex items-center gap-1 text-muted"><Clock aria-hidden className="size-3.5" /> {formatDuration(s.duration_minutes)}</span>
+                            <span className="flex items-center gap-1 text-muted"><Clock aria-hidden className="size-3.5" /> {serviceDuration(s)}</span>
                           </p>
                         </div>
                         {settings.booking_enabled && (
