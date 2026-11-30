@@ -1,0 +1,92 @@
+import 'server-only';
+import { formatBRL, formatDateLongYear, formatDayMonth, formatPhone, formatTime, serviceDuration } from './format';
+
+/**
+ * Avisos por e-mail para a proprietária (via API do Resend, sem dependências).
+ * Tudo é opcional: sem RESEND_API_KEY ou NOTIFY_EMAIL, nada é enviado.
+ * Nunca lança erro — um aviso que falha não pode atrapalhar o agendamento.
+ */
+
+type NewBooking = {
+  code: string;
+  name: string;
+  phone: string; // só dígitos, com DDD
+  notes: string | null;
+  startsAt: string;
+  autoConfirmed: boolean;
+  service: { name: string; price: string; duration_minutes: number; duration_label?: string | null } | null;
+};
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function config() {
+  const key = process.env.RESEND_API_KEY?.trim();
+  const to = process.env.NOTIFY_EMAIL?.trim();
+  if (!key || !to) return null;
+  const from = process.env.NOTIFY_FROM?.trim() || 'Agenda Raphaella Leão <onboarding@resend.dev>';
+  const site = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+  return { key, to: to.split(',').map((s) => s.trim()).filter(Boolean), from, site };
+}
+
+async function send(subject: string, html: string, text: string) {
+  const cfg = config();
+  if (!cfg) return;
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: cfg.from, to: cfg.to, subject, html, text }),
+      signal: AbortSignal.timeout(8000),
+      cache: 'no-store',
+    });
+    if (!res.ok) console.error(`[aviso] e-mail não enviado (HTTP ${res.status})`);
+  } catch {
+    console.error('[aviso] e-mail não enviado (falha de rede)');
+  }
+}
+
+export async function notifyNewBooking(b: NewBooking) {
+  const cfg = config();
+  if (!cfg) return;
+  const when = `${formatDateLongYear(b.startsAt)} às ${formatTime(b.startsAt)}`;
+  const phone = formatPhone(b.phone);
+  const wa = `https://wa.me/55${b.phone}`;
+  const panel = cfg.site ? `${cfg.site}/admin` : '';
+  const status = b.autoConfirmed ? 'Agendamento confirmado automaticamente' : 'Aguardando a sua confirmação';
+  const svc = b.service;
+
+  const rows: [string, string][] = [
+    ['Cliente', b.name],
+    ['WhatsApp', phone],
+    ['Procedimento', svc?.name ?? '—'],
+    ['Quando', when],
+    ...(svc ? ([['Duração', serviceDuration(svc)], ['Valor', formatBRL(svc.price)]] as [string, string][]) : []),
+    ['Código', b.code],
+    ...(b.notes ? ([['Observação', b.notes]] as [string, string][]) : []),
+  ];
+
+  const subject = `Novo agendamento: ${b.name} · ${formatDayMonth(b.startsAt)} às ${formatTime(b.startsAt)}`;
+  const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#fbf8f5;font-family:Arial,Helvetica,sans-serif;color:#2f2926">
+<div style="max-width:520px;margin:0 auto;padding:28px 20px">
+  <p style="margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#836c55">Raphaella Leão · Agenda</p>
+  <h1 style="margin:10px 0 4px;font-size:22px;font-weight:normal">Nova solicitação de horário</h1>
+  <p style="margin:0 0 18px;color:#94604f;font-size:14px">${esc(status)}</p>
+  <table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #e7ddd5;border-radius:12px">
+    ${rows.map(([k, v]) => `<tr><td style="padding:10px 14px;border-bottom:1px solid #f0e8e2;color:#7a6d66;font-size:13px;width:120px;vertical-align:top">${esc(k)}</td><td style="padding:10px 14px;border-bottom:1px solid #f0e8e2;font-size:14px;white-space:pre-line">${esc(v)}</td></tr>`).join('')}
+  </table>
+  <p style="margin:22px 0 0">
+    ${panel ? `<a href="${esc(panel)}" style="display:inline-block;background:#2f2926;color:#fbf8f5;text-decoration:none;padding:12px 20px;border-radius:999px;font-size:14px">${b.autoConfirmed ? 'Ver no painel' : 'Abrir o painel para confirmar'}</a>` : ''}
+    <a href="${esc(wa)}" style="display:inline-block;margin-left:8px;color:#2f2926;font-size:14px">Chamar no WhatsApp</a>
+  </p>
+  <p style="margin:24px 0 0;font-size:12px;color:#7a6d66">Aviso automático do site de agendamento. Os dados da cliente são confidenciais.</p>
+</div></body></html>`;
+  const text = [
+    `Nova solicitação de horário — ${status}`, '',
+    ...rows.map(([k, v]) => `${k}: ${v}`), '',
+    ...(panel ? [`Painel: ${panel}`] : []),
+    `WhatsApp: ${wa}`,
+  ].join('\n');
+
+  await send(subject, html, text);
+}

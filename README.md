@@ -155,6 +155,14 @@ painel lista o que ainda falta).
 - **Regras do salão:** numere cada regra (`1.`, `2.`…) e, se quiser, use `Título: texto` para exibi-las como lista.
 - **Sinal:** o valor em *Confirmação e sinal* aparece nos serviços, no resumo do agendamento e na confirmação (apenas informativo).
 
+### Avisos
+- **Nova solicitação → e-mail para a proprietária** (via [Resend](https://resend.com), opcional). Cadastre na
+  Vercel `RESEND_API_KEY` e `NOTIFY_EMAIL` (veja `.env.example`). Sem domínio próprio verificado no Resend, o
+  remetente `onboarding@resend.dev` só entrega para o e-mail dono da conta Resend. O envio acontece depois da
+  resposta à cliente e nunca impede o agendamento.
+- **Confirmação → WhatsApp em 1 toque para a cliente:** ao confirmar no painel, aparece "Avisar cliente no
+  WhatsApp" com a mensagem pronta (dia, horário, código, endereço, sinal e link do agendamento).
+
 ---
 
 ## 5. Estrutura
