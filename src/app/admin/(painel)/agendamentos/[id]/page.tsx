@@ -22,9 +22,9 @@ import { APPOINTMENT_SELECT } from '@/components/admin/appointment-row';
 
 export const metadata: Metadata = { title: 'Agendamento' };
 
-export default async function AppointmentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ criado?: string }> }) {
+export default async function AppointmentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ criado?: string; whats?: string }> }) {
   const { supabase, role } = await requireAdminPage();
-  const [{ id }, { criado }] = await Promise.all([params, searchParams]);
+  const [{ id }, { criado, whats }] = await Promise.all([params, searchParams]);
   if (!uuid.safeParse(id).success) notFound();
   const owner = role === 'owner';
 
@@ -93,16 +93,23 @@ export default async function AppointmentPage({ params, searchParams }: { params
       {a.status === 'confirmed' && (
         <section className="flex flex-col gap-4 rounded-2xl border border-[#cfe0cf] bg-[#eef5ee] p-5 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="avisar-cliente">
           <div>
-            <h2 id="avisar-cliente" className="font-medium text-[#2f5a34]">Avisar a cliente</h2>
+            <h2 id="avisar-cliente" className="font-medium text-[#2f5a34]">
+              {whats === 'ok' ? 'Cliente avisada automaticamente pelo WhatsApp' : 'Avisar a cliente'}
+            </h2>
             <p className="mt-1 text-sm text-[#3f6b44]">
-              {waConfirm
-                ? 'Abre o WhatsApp com a mensagem de confirmação pronta (dia, horário, código e link). É só tocar em Enviar.'
-                : 'Esta cliente não tem telefone cadastrado.'}
+              {!waConfirm
+                ? 'Esta cliente não tem telefone cadastrado.'
+                : whats === 'ok'
+                  ? 'A confirmação foi enviada com dia, horário, código e link. Se quiser, envie também uma mensagem sua.'
+                  : whats === 'falhou'
+                    ? 'Não foi possível enviar automaticamente. Use o botão: abre o WhatsApp com a mensagem pronta, é só tocar em Enviar.'
+                    : 'Abre o WhatsApp com a mensagem de confirmação pronta (dia, horário, código e link). É só tocar em Enviar.'}
             </p>
           </div>
           {waConfirm && (
-            <a href={waConfirm} target="_blank" rel="noopener noreferrer" className="btn shrink-0 bg-[#2f6b3a] px-6 py-3.5 text-white hover:bg-[#25572e]">
-              <Send className="size-4" /> Avisar cliente no WhatsApp
+            <a href={waConfirm} target="_blank" rel="noopener noreferrer"
+              className={whats === 'ok' ? 'btn-outline btn-sm shrink-0' : 'btn shrink-0 bg-[#2f6b3a] px-6 py-3.5 text-white hover:bg-[#25572e]'}>
+              <Send className="size-4" /> {whats === 'ok' ? 'Enviar de novo' : 'Avisar cliente no WhatsApp'}
             </a>
           )}
         </section>

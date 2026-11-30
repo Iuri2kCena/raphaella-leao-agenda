@@ -162,6 +162,32 @@ painel lista o que ainda falta).
   resposta à cliente e nunca impede o agendamento.
 - **Confirmação → WhatsApp em 1 toque para a cliente:** ao confirmar no painel, aparece "Avisar cliente no
   WhatsApp" com a mensagem pronta (dia, horário, código, endereço, sinal e link do agendamento).
+- **WhatsApp automático (API oficial da Meta, opcional):** com `WHATSAPP_TOKEN` e `WHATSAPP_PHONE_NUMBER_ID`
+  configurados, a proprietária recebe cada nova solicitação no `WHATSAPP_OWNER_NUMBER` e a cliente recebe a
+  confirmação sozinha ao clicar em **Confirmar** (ou na hora, se a confirmação automática estiver ligada). O painel
+  mostra se o envio deu certo; se falhar, o botão de 1 toque continua disponível.
+
+  Modelos a cadastrar no WhatsApp Manager (categoria **Utilidade**, idioma **Português (BR)**):
+
+  `nova_solicitacao`
+  ```
+  Nova solicitação de horário pelo site.
+  Cliente: {{1}}
+  Procedimento: {{2}}
+  Data: {{3}}
+  WhatsApp: {{4}}
+  Código: {{5}}
+  Confirme no painel: {{6}}
+  Aviso automático da agenda online.
+  ```
+
+  `agendamento_confirmado`
+  ```
+  Olá, {{1}}! Seu horário de {{2}} está confirmado para {{3}}.
+  Código do agendamento: {{4}}.
+  Para acompanhar, remarcar ou cancelar, acesse: {{5}}
+  Até breve!
+  ```
 
 ---
 

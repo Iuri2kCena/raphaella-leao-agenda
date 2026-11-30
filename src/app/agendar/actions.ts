@@ -4,6 +4,7 @@ import { after } from 'next/server';
 import { serviceClient } from '@/lib/supabase/service';
 import { getActiveServices, getSettings } from '@/lib/public-data';
 import { notifyNewBooking } from '@/lib/notify';
+import { whatsappConfirmedToClient, whatsappNewBookingToOwner } from '@/lib/whatsapp';
 import { allow, hashKey, requesterKey } from '@/lib/rate-limit';
 import { bookingSchema, firstError, isoDate, uuid } from '@/lib/validation';
 import { friendlyError, type ActionResult } from '@/lib/errors';
@@ -71,10 +72,22 @@ export async function submitBooking(raw: unknown): Promise<ActionResult<{ token:
     after(async () => {
       try {
         const [settings, services] = await Promise.all([getSettings(), getActiveServices()]);
-        await notifyNewBooking({
-          code: r.code, name: input.name, phone: input.phone, notes: input.notes, startsAt: input.startsAt,
-          autoConfirmed: settings.auto_confirm, service: services.find((s) => s.id === input.serviceId) ?? null,
-        });
+        const service = services.find((s) => s.id === input.serviceId) ?? null;
+        const serviceName = service?.name ?? 'Procedimento';
+        await Promise.all([
+          notifyNewBooking({
+            code: r.code, name: input.name, phone: input.phone, notes: input.notes, startsAt: input.startsAt,
+            autoConfirmed: settings.auto_confirm, service,
+          }),
+          whatsappNewBookingToOwner({ name: input.name, phone: input.phone, serviceName, startsAt: input.startsAt, code: r.code }),
+          // Com confirmação automática ligada, a cliente já recebe a confirmação.
+          settings.auto_confirm
+            ? whatsappConfirmedToClient({
+                firstName: input.name.split(' ')[0], phone: input.phone, serviceName,
+                startsAt: input.startsAt, code: r.code, token: r.token,
+              })
+            : Promise.resolve(false),
+        ]);
       } catch {
         console.error('[aviso] falha ao preparar o e-mail de novo agendamento');
       }
