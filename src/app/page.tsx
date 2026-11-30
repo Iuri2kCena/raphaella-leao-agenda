@@ -37,7 +37,6 @@ export default async function HomePage() {
   const { rules, notes: ruleNotes } = parseRules(settings.salon_rules);
   const hasRules = rules.length > 0 || ruleNotes.length > 0;
   const canBook = settings.booking_enabled && services.length > 0;
-  const minPrice = services.length ? Math.min(...services.map((s) => Number(s.price))) : null;
 
   const hasGallery = gallery.length > 0 || !!ig;
   const hasContact = !!(address || serviceInfo || hours.length > 0 || wa || ig);
@@ -91,23 +90,6 @@ export default async function HomePage() {
                   </a>
                 )}
               </div>
-
-              {(minPrice !== null || deposit) && (
-                <dl className="mx-auto mt-10 grid max-w-md grid-cols-2 divide-x divide-line border-y border-line text-left md:mx-0">
-                  {minPrice !== null && (
-                    <div className="py-4 pr-4">
-                      <dt className="text-[0.65rem] tracking-[0.2em] text-muted uppercase">Procedimentos</dt>
-                      <dd className="mt-1 text-sm text-ink">a partir de <span className="font-medium">{formatBRL(minPrice)}</span></dd>
-                    </div>
-                  )}
-                  {deposit && (
-                    <div className={`py-4 ${minPrice !== null ? 'pl-4' : 'pr-4'}`}>
-                      <dt className="text-[0.65rem] tracking-[0.2em] text-muted uppercase">Sinal</dt>
-                      <dd className="mt-1 text-sm text-ink"><span className="font-medium">{formatBRL(deposit)}</span>, descontado do total</dd>
-                    </div>
-                  )}
-                </dl>
-              )}
             </div>
 
             <div className="animate-fade-in relative mx-auto w-full max-w-[22rem] md:max-w-md">
