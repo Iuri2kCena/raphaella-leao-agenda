@@ -40,7 +40,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
           .order('occurred_at', { ascending: false }).limit(50)
       : Promise.resolve({ data: [] }),
     supabase.from('appointments').select('public_token').eq('id', id).maybeSingle(),
-    supabase.from('settings').select('address_line,deposit_amount').eq('id', true).maybeSingle(),
+    supabase.from('settings').select('address_line').eq('id', true).maybeSingle(),
   ]);
   const pays = (payments ?? []) as Payment[];
   const total = Number(a.total_price);
@@ -51,8 +51,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const when = `${formatDateLongYear(a.starts_at)} às ${formatTime(a.starts_at)}`;
   // Mensagem de confirmação pronta para enviar à cliente pelo WhatsApp (1 toque).
   const token = (tokenRow as { public_token?: string } | null)?.public_token;
-  const settings = shop as { address_line: string | null; deposit_amount: string | null } | null;
-  const deposit = settings?.deposit_amount && Number(settings.deposit_amount) > 0 ? formatBRL(settings.deposit_amount) : null;
+  const settings = shop as { address_line: string | null } | null;
   const confirmMsg = [
     `Olá, ${firstName}! Seu horário está confirmado.`,
     '',
@@ -60,7 +59,6 @@ export default async function AppointmentPage({ params, searchParams }: { params
     `${when}`,
     `Código: ${a.code}`,
     ...(settings?.address_line ? [`Endereço: ${settings.address_line}`] : []),
-    ...(deposit ? ['', `Para garantir o horário, é solicitado um sinal de ${deposit}, descontado do valor do procedimento.`] : []),
     ...(token ? ['', `Pelo link você acompanha, remarca ou cancela: ${env().SITE_URL.replace(/\/+$/, '')}/agendamento/${token}`] : []),
   ].join('\n');
   const phoneE164 = a.clients?.phone ? `55${a.clients.phone}` : null;
@@ -69,7 +67,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
     ? waConfirm
     : a.status === 'pending'
       ? whatsappLink(phoneE164, pendingRequestMessage({
-          firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code, deposit: settings?.deposit_amount,
+          firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code,
         }))
       : whatsappLink(phoneE164, `Olá, ${firstName}!`);
   const active = a.status === 'pending' || a.status === 'confirmed';

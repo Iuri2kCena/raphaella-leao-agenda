@@ -15,8 +15,6 @@ type NewBooking = {
   startsAt: string;
   autoConfirmed: boolean;
   service: { name: string; price: string; duration_minutes: number; duration_label?: string | null } | null;
-  /** Valor do sinal (configurações), para a mensagem pronta do WhatsApp. */
-  deposit?: string | null;
 };
 
 const esc = (s: string) =>
@@ -58,7 +56,7 @@ export async function notifyNewBooking(b: NewBooking) {
     ? `Olá, ${b.name.split(' ')[0]}! Seu horário de ${b.service?.name ?? 'atendimento'} em ${when} está confirmado. Código: ${b.code}.`
     : pendingRequestMessage({
         firstName: b.name.split(' ')[0], serviceName: b.service?.name ?? 'atendimento',
-        startsAt: b.startsAt, code: b.code, deposit: b.deposit,
+        startsAt: b.startsAt, code: b.code,
       });
   const wa = whatsappLink(`55${b.phone}`, waText) ?? `https://wa.me/55${b.phone}`;
   const panel = cfg.site ? `${cfg.site}/admin` : '';
