@@ -10,7 +10,6 @@ import {
   METHOD_LABEL, confirmedMessage, pendingRequestMessage, whatsappLink,
 } from '@/lib/format';
 import type { Appointment, Payment } from '@/lib/types';
-import { describeAudit, type AuditRow } from '@/lib/audit';
 import { pixCheckAction, rescheduleAction, setStatusAction, updateAppointmentAction, voidPaymentAction } from '@/app/admin/actions/appointments';
 import { ActionForm, ConfirmSubmit, SubmitButton } from '@/components/admin/forms';
 import { PaymentBadge, StatusBadge } from '@/components/admin/badges';
@@ -32,13 +31,8 @@ export default async function AppointmentPage({ params, searchParams }: { params
   if (!data) notFound();
   const a = data as unknown as Appointment;
 
-  const [{ data: payments }, { data: audit }, { data: tokenRow }, { data: shop }] = await Promise.all([
+  const [{ data: payments }, { data: tokenRow }, { data: shop }] = await Promise.all([
     owner ? supabase.from('payments').select('*').eq('appointment_id', id).order('created_at') : Promise.resolve({ data: [] }),
-    owner
-      ? supabase.from('audit_log').select('*')
-          .or(`and(entity.eq.appointments,entity_id.eq.${id}),details->>appointment_id.eq.${id}`)
-          .order('occurred_at', { ascending: false }).limit(50)
-      : Promise.resolve({ data: [] }),
     supabase.from('appointments').select('public_token').eq('id', id).maybeSingle(),
     supabase.from('settings').select('address_line,pix_expire_hours').eq('id', true).maybeSingle(),
   ]);
@@ -283,18 +277,6 @@ Pode me mandar o comprovante por aqui, por favor? 🤍`);
             </ActionForm>
           </Section>
 
-          {owner && (
-            <Section title="Histórico de alterações">
-              <ul className="space-y-3 text-sm">
-                {((audit ?? []) as AuditRow[]).map((r) => ({ r, text: describeAudit(r) })).filter((x) => x.text).map(({ r, text }) => (
-                  <li key={r.id} className="border-l-2 border-blush pl-3">
-                    <p>{text}</p>
-                    <p className="text-xs text-muted">{formatDateTime(r.occurred_at)} · {r.actor_email ?? (r.actor_id ? 'painel' : 'cliente/site')}</p>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
         </div>
       </div>
     </div>

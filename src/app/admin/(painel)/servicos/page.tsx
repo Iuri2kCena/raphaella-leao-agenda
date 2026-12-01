@@ -26,12 +26,12 @@ export default async function ServicesPage() {
         <div className="space-y-3">
           {current.length === 0 && <EmptyState>Nenhum serviço ainda. Cadastre o primeiro ao lado.</EmptyState>}
           {current.map((s) => (
-            <div key={s.id} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4">
-              <div className="relative size-14 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-nude to-blush">
+            <div key={s.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 sm:gap-4 sm:p-4">
+              <div className="relative size-11 shrink-0 overflow-hidden rounded-full sm:size-14 bg-gradient-to-br from-nude to-blush">
                 {s.image_url ? <Image src={s.image_url} alt="" fill sizes="56px" className="object-cover" /> : <Sparkles className="absolute inset-0 m-auto size-5 text-white" />}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{s.name}</p>
+                <p className="line-clamp-2 font-medium leading-snug break-words">{s.name}</p>
                 <p className="text-sm text-cocoa">{formatBRL(s.price)} · {formatDuration(s.duration_minutes)}{s.duration_label ? ` (no site: ${s.duration_label})` : ''}</p>
                 {!s.is_active && (
                   <p className="mt-1 flex flex-wrap items-center gap-2">

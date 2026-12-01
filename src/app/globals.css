@@ -47,6 +47,10 @@
   .font-display, .display {
     font-variant-numeric: lining-nums;
   }
+  /* Itens de grid/flex podem encolher: sem isso, um texto longo (com "…") empurra o quadro para fora da tela no celular. */
+  .grid > *, .card {
+    min-width: 0;
+  }
   ::selection {
     @apply bg-blush text-ink;
   }

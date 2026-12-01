@@ -16,7 +16,7 @@ export function AppointmentRow({ a, showDate = false, showMoney = true }: { a: A
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{a.clients?.name ?? a.booked_name}</p>
-        <p className="truncate text-sm text-cocoa">{a.service_name}{a.clients?.phone ? ` · ${formatPhone(a.clients.phone)}` : ''}</p>
+        <p className="line-clamp-2 text-sm leading-snug text-cocoa">{a.service_name}{a.clients?.phone ? ` · ${formatPhone(a.clients.phone)}` : ''}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           <StatusBadge status={a.status} />
           {a.pix_reported_at && !a.pix_check && (a.status === 'pending' || a.status === 'confirmed') && (

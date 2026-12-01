@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  LayoutDashboard, CalendarDays, Users, Sparkles, Clock4, Images, Settings2, ScrollText, Menu, X, LogOut, Plus, ExternalLink,
+  LayoutDashboard, CalendarDays, Users, Sparkles, Clock4, Images, Settings2, Menu, X, LogOut, Plus, ExternalLink,
 } from 'lucide-react';
 import { logoutAction } from '@/app/admin/actions/auth';
 
@@ -15,7 +15,6 @@ const ITEMS = [
   { href: '/admin/horarios', label: 'Horários e bloqueios', icon: Clock4 },
   { href: '/admin/galeria', label: 'Galeria', icon: Images, owner: true },
   { href: '/admin/configuracoes', label: 'Configurações', icon: Settings2, owner: true },
-  { href: '/admin/auditoria', label: 'Histórico de alterações', icon: ScrollText, owner: true },
 ];
 
 export function AdminNav({ role, email }: { role: 'owner' | 'staff'; email: string }) {
