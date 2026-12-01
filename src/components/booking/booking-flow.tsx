@@ -299,7 +299,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
                 )}
                 {hasRules && (
                   <p className="mt-2">
-                    Leia as <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> (atrasos, remarcações e sinal).
+                    Leia as <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> (chegada, atrasos e remarcações).
                   </p>
                 )}
               </div>

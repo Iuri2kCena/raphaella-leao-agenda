@@ -55,7 +55,7 @@ export function ManageBooking({ token, serviceId, canCancel, canReschedule, hasR
       {error && <p role="alert" className="mb-4 rounded-xl bg-blush/40 p-3 text-sm">{error}</p>}
       {hasRules && (
         <p className="mb-4 text-xs leading-relaxed text-muted">
-          Antes de continuar, confira nas <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> como ficam o sinal e os prazos.
+          Antes de continuar, confira nas <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> os prazos para remarcar e cancelar.
         </p>
       )}
 
