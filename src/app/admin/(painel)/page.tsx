@@ -114,7 +114,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Hoje" value={String(d.today_count)} hint={d.today_count === 1 ? 'atendimento' : 'atendimentos'} />
             <Stat label="Aguardando" value={String(d.pending_approval)} hint="para confirmar" highlight={d.pending_approval > 0} href={d.pending_approval > 0 ? '#pendentes' : undefined} />
-            <Stat label="Clientes" value={String(d.clients_total)} hint={`${d.clients_in_period} ${d.clients_in_period === 1 ? 'atendida' : 'atendidas'} no mês`} />
+            <Stat label="Clientes atendidas" value={String(d.clients_total)} hint={`${d.clients_in_period} no mês · só atendimentos concluídos`} />
             <Stat label="Concluídos" value={String(d.completed_count)} hint={`de ${d.appointments_count} no mês`} />
             {showMoney && (
               <>
