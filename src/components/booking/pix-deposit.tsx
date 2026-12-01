@@ -14,9 +14,11 @@ type Props = {
   keyValue: string;
   holder: string | null;
   state: 'waiting' | 'reported' | 'not_found';
+  /** Horário limite (HH:MM) para avisar o Pix antes do cancelamento automático. */
+  deadline?: string | null;
 };
 
-export function PixDeposit({ token, amount, code, keyLabel, keyDisplay, keyValue, holder, state }: Props) {
+export function PixDeposit({ token, amount, code, keyLabel, keyDisplay, keyValue, holder, state, deadline = null }: Props) {
   const router = useRouter();
   const [copied, setCopied] = useState<'code' | 'key' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +64,11 @@ export function PixDeposit({ token, amount, code, keyLabel, keyDisplay, keyValue
       <div className="bg-porcelain/60 px-5 py-4">
         <h2 id="pix-title" className="flex items-center gap-2 font-medium text-ink"><QrCode className="size-4 text-rose-deep" aria-hidden /> Sinal pelo Pix</h2>
         <p className="mt-1 text-sm text-cocoa">Para garantir o seu horário, faça o Pix do sinal. O valor é descontado do total do procedimento.</p>
+        {deadline && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#fbf0dc] px-3 py-1 text-xs font-medium text-[#6e5019]">
+            <Hourglass className="size-3.5" aria-hidden /> Pague e toque em “Já fiz o Pix” até as {deadline}
+          </p>
+        )}
       </div>
       <div className="space-y-4 p-5 text-sm">
         {state === 'not_found' && (
@@ -105,7 +112,7 @@ export function PixDeposit({ token, amount, code, keyLabel, keyDisplay, keyValue
           className="btn w-full bg-[#2f6b3a] py-4 text-white hover:bg-[#25572e] disabled:opacity-60">
           {pending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} Já fiz o Pix
         </button>
-        <p className="text-center text-xs text-muted">Toque depois de pagar. A profissional recebe o aviso e confirma o seu horário.</p>
+        <p className="text-center text-xs text-muted">Toque depois de pagar. A profissional recebe o aviso e confirma o seu horário.{deadline ? ` Sem o aviso até as ${deadline}, o pedido é cancelado e o horário fica livre.` : ''}</p>
       </div>
     </section>
   );

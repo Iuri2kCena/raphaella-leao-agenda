@@ -316,6 +316,7 @@ const settingsSchema = z.object({
   salon_rules: optionalText(5000),
   addons: optionalText(2000),
   services_notice: optionalText(1000),
+  pix_expire_hours: z.coerce.number().int().min(0).max(72),
   booking_instructions: optionalText(1000),
   booking_enabled: z.string().optional().transform((v) => v === 'on'),
   auto_confirm: z.string().optional().transform((v) => v === 'on'),
@@ -387,5 +388,5 @@ const LABELS: Record<string, string> = {
   business_name: 'Nome', whatsapp_number: 'WhatsApp', instagram_url: 'Instagram', maps_url: 'Link do mapa',
   slot_interval_minutes: 'Intervalo da grade', buffer_minutes: 'Intervalo entre atendimentos',
   min_advance_hours: 'Antecedência mínima', max_advance_days: 'Antecedência máxima', deposit_amount: 'Valor do sinal',
-  pix_key: 'Chave Pix', pix_key_type: 'Tipo da chave Pix', pix_holder: 'Nome do recebedor', pix_city: 'Cidade',
+  pix_key: 'Chave Pix', pix_key_type: 'Tipo da chave Pix', pix_holder: 'Nome do recebedor', pix_city: 'Cidade', pix_expire_hours: 'Prazo para o Pix',
 };

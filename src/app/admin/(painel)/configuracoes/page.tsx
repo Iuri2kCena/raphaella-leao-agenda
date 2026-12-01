@@ -90,6 +90,7 @@ export default async function SettingsPage() {
             <Field label="Nome do recebedor" name="pix_holder" defaultValue={s.pix_holder} max={60} hint="Como aparece no seu banco. Usado no Pix copia e cola." />
             <Field label="Cidade do recebedor" name="pix_city" defaultValue={s.pix_city} max={40} hint="Usada no Pix copia e cola." />
           </div>
+          <Num label="Prazo para a cliente avisar o Pix (horas)" name="pix_expire_hours" defaultValue={s.pix_expire_hours ?? 2} min={0} max={72} hint="Sem “Já fiz o Pix” nesse prazo, o pedido é cancelado sozinho e o horário fica livre. Se a cliente avisou, nada é cancelado até você conferir. 0 = nunca cancelar." />
           <p className="text-xs text-muted">Com nome e cidade preenchidos, a cliente recebe o código “Pix copia e cola” com o valor já preenchido. Sem eles, ela vê só a chave. O site não faz cobranças: o dinheiro vai direto para a sua conta.</p>
         </Group>
 

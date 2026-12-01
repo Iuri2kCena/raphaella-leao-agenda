@@ -56,6 +56,7 @@ export function describeAudit(r: AuditRow): string | null {
       const keys = changedKeys(r);
       if (!r.actor_id) {
         const n = r.new_data ?? {};
+        if (n.status === 'cancelled' && n.cancelled_by === 'system') return `Cancelado automaticamente${n.cancel_reason ? ` (${n.cancel_reason})` : ''}`;
         if (n.status === 'cancelled') return `Cancelado pela cliente${n.cancel_reason ? ` (${n.cancel_reason})` : ''}`;
         if (keys.includes('pix_reported_at')) return 'Cliente avisou que fez o Pix do sinal';
         if (keys.includes('starts_at')) return `Remarcado pela cliente para ${formatDateTime(String(n.starts_at))}`;

@@ -29,6 +29,7 @@ export type Settings = {
   pix_city: string | null;
   addons: string | null;
   services_notice: string | null;
+  pix_expire_hours: number;
 };
 
 export type Service = {
@@ -66,6 +67,9 @@ export type PublicBooking = {
   deposit_paid?: boolean;
   pix_reported_at?: string | null;
   pix_check?: 'received' | 'not_found' | null;
+  /** Até quando a cliente pode avisar o Pix antes do cancelamento automático. */
+  pix_deadline?: string | null;
+  cancelled_by?: 'client' | 'admin' | 'system' | null;
 };
 
 export type Appointment = {
@@ -92,6 +96,7 @@ export type Appointment = {
   deposit_due?: string;
   pix_reported_at?: string | null;
   pix_check?: 'received' | 'not_found' | null;
+  pix_checked_at?: string | null;
   clients?: { id: string; name: string; phone: string | null } | null;
 };
 

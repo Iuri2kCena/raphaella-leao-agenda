@@ -6,6 +6,8 @@ export const metadata: Metadata = { title: { default: 'Painel', template: '%s ·
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdminPage();
+  // Libera horários de pedidos sem Pix avisado no prazo (o pg_cron também faz isso a cada 5 min).
+  try { await admin.supabase.rpc('expire_unpaid_bookings'); } catch {}
   return (
     <div className="min-h-dvh bg-porcelain/40 lg:flex">
       <AdminNav role={admin.role} email={admin.email} />

@@ -31,6 +31,7 @@ export default async function AgendarPage({ searchParams }: { searchParams: Prom
             autoConfirm={settings.auto_confirm}
             whatsappUrl={wa}
             addons={parseAddons(settings.addons)}
+            pixHours={settings.pix_expire_hours ?? 0}
             pixDeposit={settings.pix_key && settings.pix_key_type && Number(settings.deposit_amount) > 0 ? settings.deposit_amount : null}
             hasRules={!!text(settings.salon_rules)}
           />

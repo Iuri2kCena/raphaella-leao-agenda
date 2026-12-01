@@ -40,7 +40,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
           .order('occurred_at', { ascending: false }).limit(50)
       : Promise.resolve({ data: [] }),
     supabase.from('appointments').select('public_token').eq('id', id).maybeSingle(),
-    supabase.from('settings').select('address_line').eq('id', true).maybeSingle(),
+    supabase.from('settings').select('address_line,pix_expire_hours').eq('id', true).maybeSingle(),
   ]);
   const pays = (payments ?? []) as Payment[];
   const total = Number(a.total_price);
@@ -51,7 +51,7 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const when = `${formatDateLongYear(a.starts_at)} às ${formatTime(a.starts_at)}`;
   // Mensagem de confirmação pronta para enviar à cliente pelo WhatsApp (1 toque).
   const token = (tokenRow as { public_token?: string } | null)?.public_token;
-  const settings = shop as { address_line: string | null } | null;
+  const settings = shop as { address_line: string | null; pix_expire_hours?: number } | null;
   const confirmMsg = confirmedMessage({
     firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code,
     address: settings?.address_line,
@@ -73,6 +73,10 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const deposit = Number(a.deposit_due ?? 0);
   const showPix = owner && active && deposit > 0 && a.pix_check !== 'received';
   const pixForm = pixCheckAction.bind(null, id);
+  const pixHours = settings?.pix_expire_hours ?? 0;
+  const pixBase = a.pix_check === 'not_found' ? a.pix_checked_at : a.pix_reported_at ? null : a.created_at;
+  const pixDeadline = a.source === 'online' && pixHours > 0 && pixBase
+    ? new Date(new Date(pixBase).getTime() + pixHours * 3600e3).toISOString() : null;
   const waPixMissing = whatsappLink(phoneE164,
     `Oi, ${firstName}! 💕
 Ainda não localizei o Pix do sinal de ${formatBRL(deposit)} do seu horário (${a.code}).
@@ -136,6 +140,7 @@ Pode me mandar o comprovante por aqui, por favor? 🤍`);
               : a.pix_reported_at
                 ? `A cliente avisou que fez o Pix em ${formatDateTime(a.pix_reported_at)}. Confira no app do banco se o valor caiu.`
                 : 'A cliente ainda não avisou que fez o Pix.'}
+            {pixDeadline && ` Sem o aviso até ${formatDateTime(pixDeadline)}, o pedido é cancelado sozinho e o horário fica livre.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <ActionForm action={pixForm} successMessage="Pix recebido."><input type="hidden" name="recebido" value="sim" />
@@ -186,7 +191,7 @@ Pode me mandar o comprovante por aqui, por favor? 🤍`);
               </ActionForm>
             )}
             {a.status === 'cancelled' && (
-              <p className="mt-4 text-sm text-cocoa">Cancelado {a.cancelled_by === 'client' ? 'pela cliente' : 'no painel'}{a.cancel_reason ? `: “${a.cancel_reason}”` : '.'}</p>
+              <p className="mt-4 text-sm text-cocoa">Cancelado {a.cancelled_by === 'client' ? 'pela cliente' : a.cancelled_by === 'system' ? 'automaticamente' : 'no painel'}{a.cancel_reason ? `: “${a.cancel_reason}”` : '.'}</p>
             )}
           </Section>
 

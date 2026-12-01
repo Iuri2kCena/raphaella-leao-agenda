@@ -22,12 +22,14 @@ type Props = {
   pixDeposit?: string | null;
   /** Adicionais que a cliente pode marcar (valor combinado no atendimento). */
   addons?: Addon[];
+  /** Horas para pagar o sinal antes do cancelamento automático (0 = sem prazo). */
+  pixHours?: number;
 };
 
 const STORAGE_KEY = 'rl-booking-draft';
 const STEPS = ['Procedimento', 'Dia e horário', 'Seus dados'];
 
-export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false, pixDeposit = null, addons = [] }: Props) {
+export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false, pixDeposit = null, addons = [], pixHours = 0 }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -322,7 +324,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
                 <p className="flex items-center gap-2 font-medium text-ink"><Info aria-hidden className="size-4 text-rose-deep" /> Antes de confirmar</p>
                 {deposit > 0 && (
                   <p className="mt-2">
-                    Depois de solicitar, aparece o <strong className="font-medium text-ink">Pix do sinal de {formatBRL(deposit)}</strong> para garantir o horário. É só copiar o código, pagar no app do banco e tocar em “Já fiz o Pix”.
+                    Depois de solicitar, aparece o <strong className="font-medium text-ink">Pix do sinal de {formatBRL(deposit)}</strong> para garantir o horário. É só copiar o código, pagar no app do banco e tocar em “Já fiz o Pix”{pixHours > 0 ? <> em até <strong className="font-medium text-ink">{pixHours === 1 ? '1 hora' : `${pixHours} horas`}</strong>, senão o pedido é cancelado e o horário fica livre</> : ''}.
                   </p>
                 )}
                 {hasRules && <p className="mt-2">

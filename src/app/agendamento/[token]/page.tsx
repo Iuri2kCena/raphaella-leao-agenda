@@ -37,6 +37,8 @@ export default async function BookingPage({ params, searchParams }: {
     );
   }
 
+  // Antes de mostrar: aplica o prazo do Pix (pedido sem aviso no prazo é cancelado).
+  try { await serviceClient().rpc('expire_unpaid_bookings'); } catch {}
   const [{ data, error }, settings] = await Promise.all([
     serviceClient().rpc('get_booking', { p_token: parsed.data }),
     getSettings(),
@@ -100,11 +102,19 @@ export default async function BookingPage({ params, searchParams }: {
 
           {showPix && pixKey && pixType && (
             <PixDeposit token={parsed.data} amount={formatBRL(deposit)} code={pixCode} state={pixState}
+              deadline={b.pix_deadline ? formatTime(b.pix_deadline) : null}
               keyLabel={PIX_KEY_LABEL[pixType]} keyDisplay={displayPixKey(pixType, pixKey)} keyValue={pixKey}
               holder={text(settings.pix_holder)} />
           )}
           {active && deposit > 0 && b.deposit_paid && (
             <p className="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-[#e6efe6] p-4 text-sm text-[#3f6b44]"><CalendarCheck2 className="size-4" aria-hidden /> Sinal de {formatBRL(deposit)} recebido. Obrigada!</p>
+          )}
+
+          {b.status === 'cancelled' && b.cancelled_by === 'system' && (
+            <p className="mt-6 rounded-2xl border border-line bg-white/70 p-5 text-center text-sm leading-relaxed text-cocoa">
+              Este pedido foi cancelado porque o Pix do sinal não foi avisado dentro do prazo, e o horário voltou a ficar livre.
+              Se ainda quiser o atendimento, é só <Link href="/agendar" className="text-rose-deep underline underline-offset-2">agendar de novo</Link>{wa ? ' ou falar pelo WhatsApp' : ''}.
+            </p>
           )}
 
           {active && (

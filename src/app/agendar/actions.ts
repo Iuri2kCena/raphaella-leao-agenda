@@ -11,6 +11,11 @@ import { friendlyError, type ActionResult } from '@/lib/errors';
 import { formatBRL, spDate } from '@/lib/format';
 import { parseAddons } from '@/lib/site';
 
+/** Cancela pedidos cujo Pix do sinal não foi avisado no prazo (libera horários). Nunca falha o fluxo. */
+async function expireUnpaid() {
+  try { await serviceClient().rpc('expire_unpaid_bookings'); } catch {}
+}
+
 export type DayAvailability = { day: string; slots: number };
 
 async function guard(bucket: string, limit: number, windowSeconds: number) {
@@ -22,6 +27,7 @@ export async function fetchAvailableDays(serviceId: string): Promise<ActionResul
   try {
     const id = uuid.parse(serviceId);
     await guard('days', 120, 600);
+    await expireUnpaid();
     const settings = await getSettings();
     const { data, error } = await serviceClient().rpc('get_available_days', {
       p_service_id: id,
@@ -40,6 +46,7 @@ export async function fetchSlots(serviceId: string, date: string): Promise<Actio
     const id = uuid.parse(serviceId);
     const d = isoDate.parse(date);
     await guard('slots', 240, 600);
+    await expireUnpaid();
     const { data, error } = await serviceClient().rpc('get_available_slots', { p_service_id: id, p_date: d });
     if (error) throw error;
     return { ok: true, data: ((data ?? []) as { slot_start: string }[]).map((r) => new Date(r.slot_start).toISOString()) };
