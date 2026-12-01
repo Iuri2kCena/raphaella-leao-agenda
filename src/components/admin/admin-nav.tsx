@@ -23,7 +23,7 @@ export function AdminNav({ role, email }: { role: 'owner' | 'staff'; email: stri
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const items = ITEMS.filter((i) => !i.owner || role === 'owner');
-  const isActive = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
+  const isActive = (href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(href + '/'));
   const current = items.find((i) => isActive(i.href))?.label;
   useEffect(() => {
     if (!open) return;
