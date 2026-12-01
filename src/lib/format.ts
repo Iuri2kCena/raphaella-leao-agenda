@@ -109,6 +109,24 @@ export function maskPhone(v: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
+/** Mensagem pronta para responder a uma solicitação ainda não confirmada (enviada pela profissional). */
+export function pendingRequestMessage(p: {
+  firstName: string; serviceName: string; startsAt: string; code: string; deposit?: string | number | null;
+}) {
+  const when = `${formatDateLongYear(p.startsAt)} às ${formatTime(p.startsAt)}`;
+  const deposit = p.deposit != null && Number(p.deposit) > 0 ? formatBRL(p.deposit) : null;
+  return [
+    `Olá, ${p.firstName}! Recebi seu pedido de horário:`,
+    '',
+    p.serviceName,
+    when,
+    `Código: ${p.code}`,
+    ...(deposit
+      ? ['', `Para confirmar, é necessário o sinal de ${deposit}, descontado do valor do procedimento. Assim que eu receber, confirmo seu horário.`]
+      : ['', 'Já já confirmo seu horário.']),
+  ].join('\n');
+}
+
 export function whatsappLink(number: string | null | undefined, text?: string) {
   if (!number) return null;
   const q = text ? `?text=${encodeURIComponent(text)}` : '';

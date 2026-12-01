@@ -7,7 +7,7 @@ import { env } from '@/lib/env';
 import { uuid } from '@/lib/validation';
 import {
   formatBRL, formatDateLongYear, formatDateShort, formatDateTime, formatDuration, formatPhone, formatTime,
-  METHOD_LABEL, whatsappLink,
+  METHOD_LABEL, pendingRequestMessage, whatsappLink,
 } from '@/lib/format';
 import type { Appointment, Payment } from '@/lib/types';
 import { describeAudit, type AuditRow } from '@/lib/audit';
@@ -65,7 +65,13 @@ export default async function AppointmentPage({ params, searchParams }: { params
   ].join('\n');
   const phoneE164 = a.clients?.phone ? `55${a.clients.phone}` : null;
   const waConfirm = whatsappLink(phoneE164, confirmMsg);
-  const wa = a.status === 'confirmed' ? waConfirm : whatsappLink(phoneE164, `Olá, ${firstName}!`);
+  const wa = a.status === 'confirmed'
+    ? waConfirm
+    : a.status === 'pending'
+      ? whatsappLink(phoneE164, pendingRequestMessage({
+          firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code, deposit: settings?.deposit_amount,
+        }))
+      : whatsappLink(phoneE164, `Olá, ${firstName}!`);
   const active = a.status === 'pending' || a.status === 'confirmed';
   const statusForm = setStatusAction.bind(null, id);
 

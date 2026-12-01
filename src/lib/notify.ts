@@ -1,5 +1,5 @@
 import 'server-only';
-import { formatBRL, formatDateLongYear, formatDayMonth, formatPhone, formatTime, serviceDuration } from './format';
+import { formatBRL, formatDateLongYear, formatDayMonth, formatPhone, formatTime, pendingRequestMessage, serviceDuration, whatsappLink } from './format';
 
 /**
  * Avisos por e-mail para a proprietária (via API do Resend, sem dependências).
@@ -15,6 +15,8 @@ type NewBooking = {
   startsAt: string;
   autoConfirmed: boolean;
   service: { name: string; price: string; duration_minutes: number; duration_label?: string | null } | null;
+  /** Valor do sinal (configurações), para a mensagem pronta do WhatsApp. */
+  deposit?: string | null;
 };
 
 const esc = (s: string) =>
@@ -51,7 +53,14 @@ export async function notifyNewBooking(b: NewBooking) {
   if (!cfg) return;
   const when = `${formatDateLongYear(b.startsAt)} às ${formatTime(b.startsAt)}`;
   const phone = formatPhone(b.phone);
-  const wa = `https://wa.me/55${b.phone}`;
+  // WhatsApp da cliente já com a mensagem pronta (a profissional pode editar antes de enviar).
+  const waText = b.autoConfirmed
+    ? `Olá, ${b.name.split(' ')[0]}! Seu horário de ${b.service?.name ?? 'atendimento'} em ${when} está confirmado. Código: ${b.code}.`
+    : pendingRequestMessage({
+        firstName: b.name.split(' ')[0], serviceName: b.service?.name ?? 'atendimento',
+        startsAt: b.startsAt, code: b.code, deposit: b.deposit,
+      });
+  const wa = whatsappLink(`55${b.phone}`, waText) ?? `https://wa.me/55${b.phone}`;
   const panel = cfg.site ? `${cfg.site}/admin` : '';
   const status = b.autoConfirmed ? 'Agendamento confirmado automaticamente' : 'Aguardando a sua confirmação';
   const svc = b.service;
@@ -77,7 +86,7 @@ export async function notifyNewBooking(b: NewBooking) {
   </table>
   <p style="margin:22px 0 0">
     ${panel ? `<a href="${esc(panel)}" style="display:inline-block;background:#2f2926;color:#fbf8f5;text-decoration:none;padding:12px 20px;border-radius:999px;font-size:14px">${b.autoConfirmed ? 'Ver no painel' : 'Abrir o painel para confirmar'}</a>` : ''}
-    <a href="${esc(wa)}" style="display:inline-block;margin-left:8px;color:#2f2926;font-size:14px">Chamar no WhatsApp</a>
+    <a href="${esc(wa)}" style="display:inline-block;margin-left:8px;color:#2f2926;font-size:14px">Responder a cliente no WhatsApp</a>
   </p>
   <p style="margin:24px 0 0;font-size:12px;color:#7a6d66">Aviso automático do site de agendamento. Os dados da cliente são confidenciais.</p>
 </div></body></html>`;

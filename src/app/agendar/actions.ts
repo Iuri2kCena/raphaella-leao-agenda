@@ -77,7 +77,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult<{ token:
         await Promise.all([
           notifyNewBooking({
             code: r.code, name: input.name, phone: input.phone, notes: input.notes, startsAt: input.startsAt,
-            autoConfirmed: settings.auto_confirm, service,
+            autoConfirmed: settings.auto_confirm, service, deposit: settings.deposit_amount,
           }),
           whatsappNewBookingToOwner({ name: input.name, phone: input.phone, serviceName, startsAt: input.startsAt, code: r.code }),
           // Com confirmação automática ligada, a cliente já recebe a confirmação.
