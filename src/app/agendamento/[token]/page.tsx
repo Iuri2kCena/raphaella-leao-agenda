@@ -94,9 +94,6 @@ export default async function BookingPage({ params, searchParams }: {
               ) : (
                 <p>Seu horário está confirmado. Chegue no horário marcado.</p>
               )}
-              {settings.deposit_amount && Number(settings.deposit_amount) > 0 && (
-                <p>Para garantir o horário é solicitado um sinal de <strong className="text-ink">{formatBRL(settings.deposit_amount)}</strong>, descontado do valor total. Os pagamentos são combinados diretamente com a profissional — o site não faz cobranças.</p>
-              )}
               {settings.booking_instructions && <p className="whitespace-pre-line">{settings.booking_instructions}</p>}
               {address && (
                 <p>

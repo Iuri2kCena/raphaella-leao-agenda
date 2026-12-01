@@ -153,7 +153,6 @@ painel lista o que ainda falta).
 - **Contato:** WhatsApp, Instagram, endereço e link do mapa em *Configurações*.
 - **Imagens:** foto de capa, foto do "Sobre mim" e fotos da galeria (com descrição, que vira o texto alternativo).
 - **Regras do salão:** numere cada regra (`1.`, `2.`…) e, se quiser, use `Título: texto` para exibi-las como lista.
-- **Sinal:** o valor em *Confirmação e sinal* aparece nos serviços, no resumo do agendamento e na confirmação (apenas informativo).
 
 ### Avisos
 - **Nova solicitação → e-mail para a proprietária** (via [Resend](https://resend.com), opcional). Cadastre na

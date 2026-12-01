@@ -132,7 +132,7 @@ test('pagamento parcial, integral, excedente bloqueado e estorno', async () => {
   const r = await book(S.serviceA, spInstant(D, '09:00'));
   const [{ id }] = await sql('select id from public.appointments where code = $1', [r.code]);
   const pay = (amount, extra = []) => asUser(OWNER, (c) => c.query(
-    `select public.admin_register_payment($1,$2,current_date,'pix','sinal',$3,$4) as id`,
+    `select public.admin_register_payment($1,$2,current_date,'pix','entrada',$3,$4) as id`,
     [id, amount, extra[0] ?? false, extra[1] ?? null]));
   const state = async () => (await sql('select amount_paid::float paid, total_price::float total, payment_status from public.appointments where id=$1', [id]))[0];
 

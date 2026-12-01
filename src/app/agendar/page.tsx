@@ -30,7 +30,6 @@ export default async function AgendarPage({ searchParams }: { searchParams: Prom
             initialServiceId={servico ?? null}
             autoConfirm={settings.auto_confirm}
             whatsappUrl={wa}
-            depositAmount={settings.deposit_amount}
             hasRules={!!text(settings.salon_rules)}
           />
         ) : (

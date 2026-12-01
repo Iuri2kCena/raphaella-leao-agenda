@@ -41,7 +41,7 @@ before(async () => {
   // Dados de TESTE (não vão para produção)
   await sql.query(`update public.settings set tagline = 'Unhas delicadas, feitas com carinho', whatsapp_number = '5511999990000',
     instagram_url = 'https://instagram.com/perfil_teste', address_line = 'Endereço de teste, 123', service_info = 'Atendimento com hora marcada.',
-    salon_rules = '1. Regra de teste.', about_text = 'Texto de apresentação de teste.', deposit_amount = 50`);
+    salon_rules = '1. Regra de teste.', about_text = 'Texto de apresentação de teste.' `);
   await sql.query(`insert into public.business_hours (weekday, start_time, end_time) select d, '09:00', '18:00' from generate_series(0,6) d`);
   await sql.query(`insert into public.services (name, description, price, duration_minutes, display_order) values
     ('Serviço Teste A', 'Descrição do serviço A', 100, 60, 1), ('Serviço Teste B', 'Descrição do serviço B', 180, 120, 2)`);
@@ -137,7 +137,6 @@ test('cliente realiza agendamento e vê a tela de confirmação (persistente)', 
   assert.ok(body.includes('Serviço Teste A'));
   assert.ok(body.includes(time));
   assert.ok(body.includes('R$ 100,00'));
-  assert.ok(body.includes('R$ 50,00')); // sinal informativo
   await shot(page, '05-confirmacao');
   firstToken = page.url().match(/agendamento\/([0-9a-f-]{36})/)[1];
   // recarregar sem ?novo continua mostrando o agendamento

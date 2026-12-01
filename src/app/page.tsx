@@ -33,7 +33,6 @@ export default async function HomePage() {
   const address = text(settings.address_line);
   const addressDetails = text(settings.address_details);
   const serviceInfo = text(settings.service_info);
-  const deposit = settings.deposit_amount && Number(settings.deposit_amount) > 0 ? settings.deposit_amount : null;
   const { rules, notes: ruleNotes } = parseRules(settings.salon_rules);
   const hasRules = rules.length > 0 || ruleNotes.length > 0;
   const canBook = settings.booking_enabled && services.length > 0;
@@ -187,12 +186,6 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-              {deposit && (
-                <p className="mx-auto mt-6 max-w-xl text-center text-sm leading-relaxed text-cocoa">
-                  Para confirmar o horário é solicitado um sinal de <strong className="font-medium text-ink">{formatBRL(deposit)}</strong>, descontado do valor do procedimento.
-                  O pagamento é combinado diretamente com a profissional. O site não faz cobranças.
-                </p>
-              )}
             </>
           )}
         </section>

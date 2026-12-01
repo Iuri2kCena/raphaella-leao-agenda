@@ -33,7 +33,7 @@ export function PaymentForm({ appointmentId, remaining }: { appointmentId: strin
       </div>
       <div>
         <label className="label" htmlFor="pnotes">Observação <span className="normal-case tracking-normal text-muted">(opcional)</span></label>
-        <input id="pnotes" name="notes" maxLength={300} className="field" placeholder="Ex.: sinal, restante na hora…" />
+        <input id="pnotes" name="notes" maxLength={300} className="field" placeholder="Ex.: pago na hora, restante depois…" />
       </div>
       {exceeds && (
         <div className="space-y-3 rounded-xl border border-[#e8c9a0] bg-[#fbf0dc] p-4 text-sm">

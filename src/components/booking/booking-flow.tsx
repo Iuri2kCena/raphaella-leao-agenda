@@ -15,8 +15,6 @@ type Props = {
   initialServiceId: string | null;
   autoConfirm: boolean;
   whatsappUrl: string | null;
-  /** Valor do sinal cadastrado nas configurações (apenas informativo). */
-  depositAmount?: string | null;
   /** Há regras do salão publicadas na página inicial. */
   hasRules?: boolean;
 };
@@ -24,7 +22,7 @@ type Props = {
 const STORAGE_KEY = 'rl-booking-draft';
 const STEPS = ['Procedimento', 'Dia e horário', 'Seus dados'];
 
-export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, depositAmount = null, hasRules = false }: Props) {
+export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -91,7 +89,6 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
   const phoneOk = normalizePhone(phone) !== null;
   const nameOk = name.trim().length >= 2;
   const canSubmit = !!service && !!slot && nameOk && phoneOk && consent && !pending;
-  const deposit = depositAmount && Number(depositAmount) > 0 ? depositAmount : null;
   const missing = [
     !nameOk && 'seu nome',
     !phoneOk && 'um WhatsApp válido com DDD',
@@ -219,11 +216,6 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
               ))}
             </ul>
           )}
-          {services.length > 0 && deposit && (
-            <p className="mt-5 text-center text-xs leading-relaxed text-muted">
-              Sinal de {formatBRL(deposit)} para confirmar o horário, descontado do valor do procedimento.
-            </p>
-          )}
         </section>
       )}
 
@@ -263,7 +255,6 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
             <SummaryRow label="Data" value={formatPlainDate(date)} />
             <SummaryRow label="Horário" value={`${formatTime(slot)} · ${serviceDuration(service)}`} />
             <SummaryRow label="Valor" value={formatBRL(service.price)} strong />
-            {deposit && <SummaryRow label="Sinal (descontado do valor)" value={formatBRL(deposit)} />}
           </div>
 
           <div className="mt-7 space-y-5">
@@ -296,20 +287,12 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
               <input id="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
             </div>
 
-            {(deposit || hasRules) && (
+            {hasRules && (
               <div className="rounded-2xl border border-line bg-white p-4 text-sm leading-relaxed text-cocoa">
                 <p className="flex items-center gap-2 font-medium text-ink"><Info aria-hidden className="size-4 text-rose-deep" /> Antes de confirmar</p>
-                {deposit && (
-                  <p className="mt-2">
-                    Para garantir o horário é solicitado um sinal de <strong className="font-medium text-ink">{formatBRL(deposit)}</strong>, descontado do valor total.
-                    O pagamento é combinado diretamente com a profissional. O site não faz cobranças.
-                  </p>
-                )}
-                {hasRules && (
-                  <p className="mt-2">
-                    Leia as <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> (chegada, atrasos e remarcações).
-                  </p>
-                )}
+                <p className="mt-2">
+                  Leia as <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> (chegada, atrasos e remarcações).
+                </p>
               </div>
             )}
 

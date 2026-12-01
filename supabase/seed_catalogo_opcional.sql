@@ -26,8 +26,6 @@ insert into public.services (name, description, price, duration_minutes, is_acti
    'Formato e decoração à sua escolha.',
    70.00, 120, false, 5);
 
--- Sinal informado no catálogo (apenas informativo no site; o site não cobra).
-update public.settings set deposit_amount = 50.00 where id;
 
 -- Regras do salão, conforme o catálogo. Edite pelo painel quando quiser.
 update public.settings set salon_rules = $rules$1. Acompanhantes: não é permitida a entrada de acompanhantes (homens, mulheres ou crianças).
@@ -36,11 +34,9 @@ update public.settings set salon_rules = $rules$1. Acompanhantes: não é permit
 
 3. Atrasos: a tolerância é de 10 minutos. Após esse prazo, o atendimento poderá ser cancelado ou remarcado.
 
-4. Sinal de agendamento: para confirmar o horário é necessário o pagamento de um sinal de R$ 50,00, descontado do valor total do procedimento.
+4. Cancelamentos e remarcações: em caso de perda do horário, atraso que impossibilite o atendimento ou necessidade de remarcar, a remarcação pode ser feita dentro de 7 dias, conforme disponibilidade da agenda. A remarcação não garante a disponibilidade de um novo horário.
 
-5. Cancelamentos e remarcações: em caso de perda do horário, atraso que impossibilite o atendimento ou necessidade de remarcar, o sinal não será devolvido. A remarcação pode ser feita dentro de 7 dias, conforme disponibilidade da agenda. Se não houver horários nesse período, o direito à remarcação e o sinal são perdidos. A remarcação não garante a disponibilidade de um novo horário.
-
-6. Educação e respeito: estão sempre em primeiro lugar, tanto comigo quanto com as outras clientes.
+5. Educação e respeito: estão sempre em primeiro lugar, tanto comigo quanto com as outras clientes.
 
 Agradeço pela compreensão e preferência!$rules$
 where id;

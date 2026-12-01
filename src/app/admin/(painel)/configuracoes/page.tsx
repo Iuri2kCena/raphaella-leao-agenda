@@ -70,9 +70,8 @@ export default async function SettingsPage() {
           <p className="text-xs text-muted">Fora do prazo, a cliente é orientada a falar pelo WhatsApp. Você sempre pode cancelar/remarcar pelo painel.</p>
         </Group>
 
-        <Group title="Confirmação e sinal">
-          <Field label="Valor do sinal (R$)" name="deposit_amount" defaultValue={money(s.deposit_amount)} placeholder="Deixe vazio se não cobrar" hint="Aparece nos serviços, no resumo antes de agendar e na confirmação. Apenas informativo: o site não faz cobranças." />
-          <Area label="Orientações após o agendamento" name="booking_instructions" defaultValue={s.booking_instructions} max={1000} hint="Ex.: chave Pix para o sinal, tolerância de atraso." />
+        <Group title="Confirmação">
+          <Area label="Orientações após o agendamento" name="booking_instructions" defaultValue={s.booking_instructions} max={1000} hint="Ex.: tolerância de atraso, o que trazer." />
         </Group>
 
         <div className="sticky bottom-4 z-10">

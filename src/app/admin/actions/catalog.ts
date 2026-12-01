@@ -324,15 +324,6 @@ const settingsSchema = z.object({
   cancel_min_hours: z.coerce.number().int().min(0).max(720),
   allow_client_reschedule: z.string().optional().transform((v) => v === 'on'),
   reschedule_min_hours: z.coerce.number().int().min(0).max(720),
-  deposit_amount: z.string().optional().transform((v, ctx) => {
-    if (!v || !v.trim()) return null;
-    const m = moneyField.safeParse(v);
-    if (!m.success) {
-      ctx.addIssue({ code: 'custom', message: 'Valor do sinal inválido.' });
-      return z.NEVER;
-    }
-    return m.data;
-  }),
 });
 
 export async function saveSettingsAction(_: unknown, form: FormData): Promise<ActionResult> {
@@ -367,5 +358,5 @@ export async function saveSettingsAction(_: unknown, form: FormData): Promise<Ac
 const LABELS: Record<string, string> = {
   business_name: 'Nome', whatsapp_number: 'WhatsApp', instagram_url: 'Instagram', maps_url: 'Link do mapa',
   slot_interval_minutes: 'Intervalo da grade', buffer_minutes: 'Intervalo entre atendimentos',
-  min_advance_hours: 'Antecedência mínima', max_advance_days: 'Antecedência máxima', deposit_amount: 'Sinal',
+  min_advance_hours: 'Antecedência mínima', max_advance_days: 'Antecedência máxima',
 };
