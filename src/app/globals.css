@@ -97,19 +97,26 @@
   @apply py-20 md:py-28;
 }
 @utility btn-sm {
-  @apply px-4 py-2 text-xs;
+  @apply min-h-10 px-4 py-2 text-xs md:min-h-0;
 }
 @utility card {
   @apply rounded-xl2 border border-line bg-white shadow-card;
 }
 @utility field {
-  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70 transition focus:border-rose focus:outline-none focus:ring-4 focus:ring-blush/40;
+  @apply w-full rounded-xl border border-line bg-white min-h-12 px-4 py-3 text-base text-ink placeholder:text-muted/70 md:min-h-0 md:text-[0.95rem] transition focus:border-rose focus:outline-none focus:ring-4 focus:ring-blush/40;
 }
 @utility label {
   @apply mb-1.5 block text-xs font-medium tracking-[0.14em] uppercase text-cocoa;
 }
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-medium whitespace-nowrap;
+}
+
+/* Celular: campo com letra menor que 16px faz o iPhone dar zoom ao tocar e a página fica torta. */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea {
+    font-size: max(16px, 1em) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

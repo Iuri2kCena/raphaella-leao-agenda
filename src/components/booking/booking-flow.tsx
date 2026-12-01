@@ -74,7 +74,8 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
       }
     } catch {}
     setReady(true);
-  }, [initialServiceId, services, addons]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restaura o rascunho só ao abrir a página
+  }, [initialServiceId, services]);
 
   useEffect(() => {
     if (!ready) return;

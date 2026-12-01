@@ -36,7 +36,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/clientes" className="inline-flex items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Clientes</Link>
+      <Link href="/admin/clientes" className="inline-flex min-h-10 items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Clientes</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="display text-2xl md:text-3xl">{client.name}</h1>

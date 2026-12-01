@@ -67,7 +67,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex rounded-full border border-line bg-white p-1 text-sm">
           {(['dia', 'semana', 'mes'] as View[]).map((v) => (
-            <Link key={v} href={href({ v })} className={`rounded-full px-4 py-1.5 ${view === v ? 'bg-ink text-ivory' : 'text-cocoa hover:bg-porcelain'}`}>
+            <Link key={v} href={href({ v })} className={`inline-flex min-h-10 items-center rounded-full px-4 md:min-h-0 md:py-1.5 ${view === v ? 'bg-ink text-ivory' : 'text-cocoa hover:bg-porcelain'}`}>
               {v === 'dia' ? 'Dia' : v === 'semana' ? 'Semana' : 'Mês'}
             </Link>
           ))}
@@ -75,16 +75,16 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
         <Link href="/admin/agendamentos/novo" className="btn-primary btn-sm"><Plus className="size-4" /> Novo</Link>
       </div>
 
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-1">
-          <Link href={href({ d: prev })} className="grid size-9 place-items-center rounded-full border border-line bg-white hover:bg-porcelain" aria-label="Anterior"><ChevronLeft className="size-4" /></Link>
-          <Link href={href({ d: next })} className="grid size-9 place-items-center rounded-full border border-line bg-white hover:bg-porcelain" aria-label="Próximo"><ChevronRight className="size-4" /></Link>
-          <Link href={href({ d: today })} className="ml-1 rounded-full px-3 py-1.5 text-sm text-cocoa hover:bg-porcelain">Hoje</Link>
+          <Link href={href({ d: prev })} className="grid size-10 place-items-center rounded-full border border-line bg-white hover:bg-porcelain" aria-label="Anterior"><ChevronLeft className="size-4" /></Link>
+          <Link href={href({ d: next })} className="grid size-10 place-items-center rounded-full border border-line bg-white hover:bg-porcelain" aria-label="Próximo"><ChevronRight className="size-4" /></Link>
+          <Link href={href({ d: today })} className="ml-1 inline-flex min-h-10 items-center rounded-full px-3 text-sm text-cocoa hover:bg-porcelain">Hoje</Link>
         </div>
-        <h1 className="display text-right text-lg first-letter:uppercase md:text-2xl">{title}</h1>
+        <h1 className="display text-lg first-letter:uppercase sm:text-right md:text-2xl">{title}</h1>
       </div>
       <div className="mb-4 text-right text-xs">
-        <Link href={href({ cancelados: showCancelled ? '0' : '1' })} className="text-cocoa underline-offset-4 hover:underline">
+        <Link href={href({ cancelados: showCancelled ? '0' : '1' })} className="inline-flex min-h-10 items-center text-cocoa underline-offset-4 hover:underline">
           {showCancelled ? 'Ocultar cancelados' : 'Mostrar cancelados'}
         </Link>
       </div>

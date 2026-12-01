@@ -36,7 +36,7 @@ export default async function GalleryPage() {
                 <input name="alt_text" defaultValue={g.alt_text ?? ''} maxLength={160} className="field py-2 text-sm" placeholder="Descrição" aria-label="Descrição" />
                 <div className="flex items-center gap-2">
                   <input name="display_order" type="number" min={0} max={999} defaultValue={g.display_order} className="field w-20 py-2 text-sm" aria-label="Ordem" />
-                  <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" name="is_published" defaultChecked={g.is_published} className="accent-rose-deep" /> Visível</label>
+                  <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" name="is_published" defaultChecked={g.is_published} className="size-5 accent-rose-deep" /> Visível</label>
                 </div>
                 <SubmitButton className="btn-outline btn-sm w-full">Salvar</SubmitButton>
               </ActionForm>

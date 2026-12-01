@@ -78,7 +78,7 @@ Pode me mandar o comprovante por aqui, por favor? 🤍`);
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/agenda" className="inline-flex items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Agenda</Link>
+      <Link href="/admin/agenda" className="inline-flex min-h-10 items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Agenda</Link>
       {criado && <p role="status" className="rounded-xl bg-[#e6efe6] px-4 py-3 text-sm text-[#3f6b44]">Agendamento criado.</p>}
 
       <div className="flex flex-wrap items-start justify-between gap-4">

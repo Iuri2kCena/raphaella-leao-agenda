@@ -18,7 +18,7 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
   if (!data) notFound();
   return (
     <div className="max-w-2xl">
-      <Link href="/admin/servicos" className="mb-4 inline-flex items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Serviços</Link>
+      <Link href="/admin/servicos" className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Serviços</Link>
       <PageHeader title={(data as Service).name} subtitle="Mudanças de preço valem para novos agendamentos; os já marcados mantêm o valor original." />
       <Section><ServiceForm service={data as Service} /></Section>
     </div>

@@ -59,7 +59,7 @@ export function ImageField({ name = 'image', current, label = 'Imagem', multiple
         </label>
         {current && !multiple && !removed && (
           <button type="button" onClick={() => { setRemoved(true); setPreviews([]); if (input.current) input.current.value = ''; }}
-            className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink"><X className="size-3.5" /> Remover</button>
+            className="inline-flex min-h-10 items-center gap-1 text-sm text-muted hover:text-ink"><X className="size-4" /> Remover</button>
         )}
       </div>
       {removed && <input type="hidden" name={`${name}_remove`} value="1" />}

@@ -79,11 +79,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <nav aria-label="Mês dos indicadores" className="flex items-center gap-1 rounded-full border border-line bg-white p-1">
-            <Link href={`/admin?m=${shiftMonth(month, -1)}`} className="grid size-8 place-items-center rounded-full hover:bg-porcelain" aria-label="Mês anterior">
+            <Link href={`/admin?m=${shiftMonth(month, -1)}`} className="grid size-10 place-items-center rounded-full hover:bg-porcelain" aria-label="Mês anterior">
               <ChevronLeft className="size-4" />
             </Link>
             <span className="min-w-36 px-2 text-center text-sm first-letter:uppercase" aria-live="polite">{monthLabel}</span>
-            <Link href={`/admin?m=${shiftMonth(month, 1)}`} className="grid size-8 place-items-center rounded-full hover:bg-porcelain" aria-label="Próximo mês">
+            <Link href={`/admin?m=${shiftMonth(month, 1)}`} className="grid size-10 place-items-center rounded-full hover:bg-porcelain" aria-label="Próximo mês">
               <ChevronRight className="size-4" />
             </Link>
           </nav>
@@ -131,7 +131,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Section title="Agenda de hoje" actions={<Link href="/admin/agenda" className="text-sm text-rose-deep underline-offset-4 hover:underline">Ver agenda</Link>}>
+        <Section title="Agenda de hoje" actions={<Link href="/admin/agenda" className="-my-2 inline-flex min-h-10 items-center text-sm text-rose-deep underline-offset-4 hover:underline">Ver agenda</Link>}>
           {todayList.length === 0 ? (
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line p-6 text-center text-sm text-cocoa">
               <CalendarDays className="size-5 text-taupe" strokeWidth={1.5} />

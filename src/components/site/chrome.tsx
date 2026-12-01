@@ -19,7 +19,7 @@ export function SiteHeader({ settings, minimal = false, nav = [] }: {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <Link href="/" className="flex flex-col leading-none" aria-label={`${settings.business_name} · página inicial`}>
           <Wordmark name={settings.business_name} className="text-[0.92rem] sm:text-[1.05rem]" />
-          <span className="mt-1 text-[0.58rem] tracking-[0.42em] text-taupe uppercase">Nail designer</span>
+          <span className="mt-1 text-[0.65rem] tracking-[0.4em] text-taupe uppercase">Nail designer</span>
         </Link>
         {minimal ? (
           <Link href="/" className="rounded-full px-3 py-2 text-[0.72rem] tracking-[0.14em] text-cocoa uppercase hover:bg-porcelain">Início</Link>

@@ -61,7 +61,7 @@ export function AdminNav({ role, email }: { role: 'owner' | 'staff'; email: stri
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-ivory/90 px-4 backdrop-blur lg:hidden">
         <Link href="/admin" className="flex flex-col leading-none">
           <span className="display text-sm tracking-[0.24em]">Raphaella Leão</span>
-          {current && <span className="mt-1 text-[0.6rem] tracking-[0.3em] text-taupe uppercase">{current}</span>}
+          {current && <span className="mt-1 text-[0.68rem] tracking-[0.28em] text-taupe uppercase">{current}</span>}
         </Link>
         <button type="button" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full hover:bg-porcelain" aria-label="Abrir menu" aria-expanded={open}>
           <Menu className="size-5" />

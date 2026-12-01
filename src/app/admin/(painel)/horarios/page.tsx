@@ -36,7 +36,7 @@ export default async function HoursPage() {
                       {h.start_time.slice(0, 5)}–{h.end_time.slice(0, 5)}
                       {owner && (
                         <ActionForm action={deleteHoursAction.bind(null, h.id)}>
-                          <ConfirmSubmit confirmText="Remover?" className="grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs text-muted hover:bg-white"><Trash2 className="size-3.5" aria-label="Remover" /></ConfirmSubmit>
+                          <ConfirmSubmit confirmText="Remover?" className="grid size-10 place-items-center rounded-full text-xs text-muted hover:bg-white md:size-7"><Trash2 className="size-4" aria-label="Remover" /></ConfirmSubmit>
                         </ActionForm>
                       )}
                     </span>
@@ -52,7 +52,7 @@ export default async function HoursPage() {
                 {[1, 2, 3, 4, 5, 6, 0].map((d) => (
                   <label key={d} className="cursor-pointer">
                     <input type="checkbox" name="weekday" value={d} className="peer sr-only" />
-                    <span className="inline-block rounded-full border border-line px-3 py-1.5 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-ivory peer-focus-visible:ring-2 peer-focus-visible:ring-rose">{WEEKDAYS[d].slice(0, 3)}</span>
+                    <span className="inline-flex min-h-10 min-w-12 items-center justify-center rounded-full border border-line px-3 text-sm md:min-h-0 md:py-1.5 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-ivory peer-focus-visible:ring-2 peer-focus-visible:ring-rose">{WEEKDAYS[d].slice(0, 3)}</span>
                   </label>
                 ))}
               </div>
@@ -70,7 +70,7 @@ export default async function HoursPage() {
           <Section title="Bloquear dias (férias, folga, curso)">
             <ActionForm action={addBlockAction} resetOnSuccess className="space-y-4">
               <input type="hidden" name="kind" value="days" />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div><label className="label" htmlFor="b-from">De</label><input id="b-from" name="from" type="date" min={today} required className="field" /></div>
                 <div><label className="label" htmlFor="b-to">Até</label><input id="b-to" name="to" type="date" min={today} className="field" /></div>
               </div>
