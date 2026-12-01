@@ -17,12 +17,14 @@ type Props = {
   whatsappUrl: string | null;
   /** Há regras do salão publicadas na página inicial. */
   hasRules?: boolean;
+  /** Sinal pago pelo Pix depois de solicitar (quando a chave Pix está cadastrada). */
+  pixDeposit?: string | null;
 };
 
 const STORAGE_KEY = 'rl-booking-draft';
 const STEPS = ['Procedimento', 'Dia e horário', 'Seus dados'];
 
-export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false }: Props) {
+export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false, pixDeposit = null }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -86,6 +88,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
   }, [step, ready]);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
+  const deposit = service && pixDeposit ? Math.min(Number(pixDeposit), Number(service.price)) : 0;
   const phoneOk = normalizePhone(phone) !== null;
   const nameOk = name.trim().length >= 2;
   const canSubmit = !!service && !!slot && nameOk && phoneOk && consent && !pending;
@@ -255,6 +258,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
             <SummaryRow label="Data" value={formatPlainDate(date)} />
             <SummaryRow label="Horário" value={`${formatTime(slot)} · ${serviceDuration(service)}`} />
             <SummaryRow label="Valor" value={formatBRL(service.price)} strong />
+            {deposit > 0 && <SummaryRow label="Sinal pelo Pix (descontado do valor)" value={formatBRL(deposit)} />}
           </div>
 
           <div className="mt-7 space-y-5">
@@ -287,12 +291,17 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
               <input id="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
             </div>
 
-            {hasRules && (
+            {(hasRules || deposit > 0) && (
               <div className="rounded-2xl border border-line bg-white p-4 text-sm leading-relaxed text-cocoa">
                 <p className="flex items-center gap-2 font-medium text-ink"><Info aria-hidden className="size-4 text-rose-deep" /> Antes de confirmar</p>
-                <p className="mt-2">
+                {deposit > 0 && (
+                  <p className="mt-2">
+                    Depois de solicitar, aparece o <strong className="font-medium text-ink">Pix do sinal de {formatBRL(deposit)}</strong> para garantir o horário. É só copiar o código, pagar no app do banco e tocar em “Já fiz o Pix”.
+                  </p>
+                )}
+                {hasRules && <p className="mt-2">
                   Leia as <Link href="/#regras" target="_blank" className="underline underline-offset-2 hover:text-ink">regras do salão</Link> (chegada, atrasos e remarcações).
-                </p>
+                </p>}
               </div>
             )}
 
