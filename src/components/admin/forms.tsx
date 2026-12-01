@@ -1,13 +1,26 @@
 'use client';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Loader2 } from 'lucide-react';
 import type { ActionResult } from '@/lib/errors';
 
 type Action = (prev: ActionResult<unknown> | null, form: FormData) => Promise<ActionResult<unknown>>;
 
-/** Formulário que chama uma Server Action e mostra o resultado. */
-export function ActionForm({ action, children, className = '', resetOnSuccess = false, onSuccess, successMessage }: {
+/** "Enviando…" do ActionForm (o envio não usa a prop `action` do <form>, então useFormStatus não enxerga). */
+const FormPending = createContext(false);
+function useFormPending() {
+  const native = useFormStatus().pending;
+  const ours = useContext(FormPending);
+  return native || ours;
+}
+
+/**
+ * Formulário que chama uma Server Action e mostra o resultado.
+ * Envia pelo onSubmit (e não pela prop `action`) porque o React 19 limpa o formulário depois de
+ * qualquer envio — inclusive quando o servidor devolve erro, o que apagava o que a pessoa digitou.
+ * Aqui os campos só voltam ao valor salvo quando dá certo (mesmo comportamento de antes no sucesso).
+ */
+export function ActionForm({ action, children, className = '', resetOnSuccess = true, onSuccess, successMessage }: {
   action: Action;
   children: React.ReactNode;
   className?: string;
@@ -28,19 +41,28 @@ export function ActionForm({ action, children, className = '', resetOnSuccess = 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return; // evita envio duplo
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    const data = new FormData(e.currentTarget, submitter);
+    startTransition(() => formAction(data));
+  }
   return (
-    <form ref={ref} action={formAction} className={className} aria-busy={pending}>
+    <FormPending.Provider value={pending}>
+    <form ref={ref} onSubmit={onSubmit} className={className} aria-busy={pending}>
       {children}
       {state && !state.ok && <p role="alert" className="mt-3 rounded-xl bg-blush/40 px-3 py-2 text-sm text-ink">{state.error}</p>}
       {showOk && state?.ok && (
         <p role="status" className="mt-3 rounded-xl bg-[#e6efe6] px-3 py-2 text-sm text-[#3f6b44]">{state.message ?? successMessage ?? 'Salvo.'}</p>
       )}
     </form>
+    </FormPending.Provider>
   );
 }
 
 export function SubmitButton({ children, className = 'btn-primary', pendingText }: { children: React.ReactNode; className?: string; pendingText?: string }) {
-  const { pending } = useFormStatus();
+  const pending = useFormPending();
   return (
     <button type="submit" disabled={pending} className={className}>
       {pending && <Loader2 className="size-4 animate-spin" />}
@@ -54,7 +76,7 @@ export function ConfirmSubmit({ children, confirmText = 'Toque de novo para conf
   children: React.ReactNode; confirmText?: string; className?: string;
 }) {
   const [armed, setArmed] = useState(false);
-  const { pending } = useFormStatus();
+  const pending = useFormPending();
   useEffect(() => {
     if (!armed) return;
     const t = setTimeout(() => setArmed(false), 4000);

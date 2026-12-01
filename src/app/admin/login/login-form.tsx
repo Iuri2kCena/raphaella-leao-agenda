@@ -1,12 +1,19 @@
 'use client';
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { Loader2, LockKeyhole } from 'lucide-react';
 import { loginAction } from '@/app/admin/actions/auth';
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, null);
+  // Envio pelo onSubmit: com a prop `action` o React 19 limpa o formulário mesmo quando a senha está errada.
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
+    const data = new FormData(e.currentTarget);
+    startTransition(() => action(data));
+  }
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4" aria-busy={pending}>
       <div>
         <label htmlFor="email" className="label">E-mail</label>
         <input id="email" name="email" type="email" autoComplete="username" required className="field" />

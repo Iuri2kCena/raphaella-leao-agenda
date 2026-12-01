@@ -28,7 +28,7 @@ export default async function BookingPage({ params, searchParams }: {
   if (!parsed.success) notFound();
   if (!(await allow('view', await requesterKey(), 120, 600))) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
+      <main id="conteudo" className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
         <h1 className="display text-2xl">Um momento</h1>
         <p className="mt-4 text-cocoa">Muitas consultas em pouco tempo. Tente novamente em alguns minutos.</p>
       </main>

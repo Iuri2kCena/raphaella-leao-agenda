@@ -106,6 +106,14 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
     setServiceId(id);
     setError(null);
     setStep(1);
+    // Mantém o endereço em sincronia: senão, ao recarregar, o ?servico= antigo sobrescreve a escolha atual.
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('servico') !== id) {
+        url.searchParams.set('servico', id);
+        window.history.replaceState(window.history.state, '', url);
+      }
+    } catch {}
   }
 
   function submit(e: React.FormEvent) {

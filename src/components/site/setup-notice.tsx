@@ -1,6 +1,6 @@
 export function SetupNotice() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-4 px-6 text-center">
+    <main id="conteudo" className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-4 px-6 text-center">
       <p className="eyebrow">Configuração pendente</p>
       <h1 className="display text-3xl">Quase lá</h1>
       <p className="text-cocoa">
