@@ -4,7 +4,7 @@ import { ArrowRight, CalendarHeart, Clock, MapPin, Sparkles } from 'lucide-react
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getBusinessHours, getGallery, getSettings } from '@/lib/public-data';
 import { formatBRL, serviceDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
-import { instagramHandle, parseRules, safeHttpsUrl, text } from '@/lib/site';
+import { instagramHandle, parseAddons, parseRules, safeHttpsUrl, text } from '@/lib/site';
 import { InstagramIcon, WhatsAppIcon } from '@/components/site/brand-icons';
 import { Reveal } from '@/components/site/reveal';
 import { SetupNotice } from '@/components/site/setup-notice';
@@ -33,6 +33,8 @@ export default async function HomePage() {
   const address = text(settings.address_line);
   const addressDetails = text(settings.address_details);
   const serviceInfo = text(settings.service_info);
+  const addons = parseAddons(settings.addons);
+  const notice = text(settings.services_notice);
   const { rules, notes: ruleNotes } = parseRules(settings.salon_rules);
   const hasRules = rules.length > 0 || ruleNotes.length > 0;
   const canBook = settings.booking_enabled && services.length > 0;
@@ -186,6 +188,26 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
+              {addons.length > 0 && (
+                <Reveal className="mx-auto mt-14 max-w-2xl">
+                  <h3 className="text-center text-xs font-medium tracking-[0.24em] text-cocoa uppercase">Adicionais</h3>
+                  <ul className="mt-5 divide-y divide-dashed divide-line rounded-[1.5rem] border border-line bg-white/70 px-5 sm:px-7">
+                    {addons.map((a) => (
+                      <li key={a.name} className="flex items-baseline justify-between gap-4 py-3.5 text-sm">
+                        <span className="text-ink">{a.name}</span>
+                        <span className="shrink-0 font-medium text-ink tabular-nums">{formatBRL(a.price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-center text-xs text-muted">Você pode marcar os adicionais ao agendar. O valor é somado no dia do atendimento.</p>
+                </Reveal>
+              )}
+              {notice && (
+                <Reveal className="mx-auto mt-10 max-w-2xl rounded-[1.5rem] border border-rose/40 bg-blush/25 px-6 py-5 text-center">
+                  <p className="text-xs font-medium tracking-[0.24em] text-rose-deep uppercase">Atenção</p>
+                  <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-cocoa">{notice}</p>
+                </Reveal>
+              )}
             </>
           )}
         </section>

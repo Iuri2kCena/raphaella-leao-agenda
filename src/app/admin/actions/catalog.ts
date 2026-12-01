@@ -314,6 +314,8 @@ const settingsSchema = z.object({
   maps_url: httpsUrl(),
   service_info: optionalText(1000),
   salon_rules: optionalText(5000),
+  addons: optionalText(2000),
+  services_notice: optionalText(1000),
   booking_instructions: optionalText(1000),
   booking_enabled: z.string().optional().transform((v) => v === 'on'),
   auto_confirm: z.string().optional().transform((v) => v === 'on'),

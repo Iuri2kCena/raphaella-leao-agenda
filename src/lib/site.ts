@@ -70,3 +70,21 @@ export function parseRules(raw: string | null | undefined): { rules: Rule[]; not
   }
   return { rules, notes };
 }
+
+export type Addon = { name: string; price: number };
+
+/** Adicionais cadastrados como texto, um por linha: "Decoração simples - 20" (aceita R$, vírgula e "$"). */
+export function parseAddons(raw: string | null | undefined): Addon[] {
+  if (!raw) return [];
+  const out: Addon[] = [];
+  for (const line of raw.split(/\r?\n/)) {
+    const m = line.trim().match(/^(.+?)[\s|:\-–—]*(?:R\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)\s*\$?\s*$/i);
+    if (!m) continue;
+    const name = m[1].replace(/[\s|:\-–—]+$/, '').trim();
+    const price = Number(m[2].replace(',', '.'));
+    const dup = out.some((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (!dup && name.length >= 2 && name.length <= 80 && Number.isFinite(price)) out.push({ name, price });
+    if (out.length >= 20) break;
+  }
+  return out;
+}

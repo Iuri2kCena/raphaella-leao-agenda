@@ -4,7 +4,7 @@ import { CalendarClock } from 'lucide-react';
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getSettings } from '@/lib/public-data';
 import { whatsappLink } from '@/lib/format';
-import { text } from '@/lib/site';
+import { parseAddons, text } from '@/lib/site';
 import { BookingFlow } from '@/components/booking/booking-flow';
 import { SiteHeader } from '@/components/site/chrome';
 import { SetupNotice } from '@/components/site/setup-notice';
@@ -30,6 +30,7 @@ export default async function AgendarPage({ searchParams }: { searchParams: Prom
             initialServiceId={servico ?? null}
             autoConfirm={settings.auto_confirm}
             whatsappUrl={wa}
+            addons={parseAddons(settings.addons)}
             pixDeposit={settings.pix_key && settings.pix_key_type && Number(settings.deposit_amount) > 0 ? settings.deposit_amount : null}
             hasRules={!!text(settings.salon_rules)}
           />

@@ -39,6 +39,8 @@ export default async function SettingsPage() {
 
         <Group title="Textos do site">
           <Area label="Sobre mim" name="about_text" defaultValue={s.about_text} max={2000} rows={6} />
+          <Area label="Adicionais" name="addons" defaultValue={s.addons} max={2000} rows={6} hint="Um por linha, com nome e valor. Ex.: “Decoração simples - 20”. Aparecem abaixo dos serviços e a cliente pode marcar ao agendar (pagos no dia)." />
+          <Area label="Aviso abaixo dos serviços" name="services_notice" defaultValue={s.services_notice} max={1000} hint="Aparece em destaque, com o título “Atenção”. Deixe vazio para não mostrar." />
           <Area label="Regras do salão" name="salon_rules" defaultValue={s.salon_rules} max={5000} rows={8} hint="Exibidas na página inicial. Comece cada regra com número (1., 2., …) e, se quiser, um título antes de dois-pontos — ex.: “3. Atrasos: tolerância de…”. Assim elas aparecem como lista." />
           <div className="grid gap-6 sm:grid-cols-2">
             <ImageField name="hero_image_url" current={s.hero_image_url} label="Foto de capa" />

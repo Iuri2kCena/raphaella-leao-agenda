@@ -45,6 +45,7 @@ export const bookingSchema = z.object({
   name: nameField,
   phone: phoneField,
   notes: optionalText(500),
+  addons: z.array(z.string().max(80)).max(20).optional(),
   consent: z.literal(true, { message: 'Para continuar, confirme o uso dos dados para o agendamento.' }),
 });
 export type BookingInput = z.input<typeof bookingSchema>;

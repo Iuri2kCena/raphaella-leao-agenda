@@ -27,6 +27,8 @@ export type Settings = {
   pix_key_type: 'cpf' | 'cnpj' | 'telefone' | 'email' | 'aleatoria' | null;
   pix_holder: string | null;
   pix_city: string | null;
+  addons: string | null;
+  services_notice: string | null;
 };
 
 export type Service = {

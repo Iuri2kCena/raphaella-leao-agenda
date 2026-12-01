@@ -8,7 +8,8 @@ import { whatsappConfirmedToClient, whatsappNewBookingToOwner } from '@/lib/what
 import { allow, hashKey, requesterKey } from '@/lib/rate-limit';
 import { bookingSchema, firstError, isoDate, uuid } from '@/lib/validation';
 import { friendlyError, type ActionResult } from '@/lib/errors';
-import { spDate } from '@/lib/format';
+import { formatBRL, spDate } from '@/lib/format';
+import { parseAddons } from '@/lib/site';
 
 export type DayAvailability = { day: string; slots: number };
 
@@ -56,6 +57,15 @@ export async function submitBooking(raw: unknown): Promise<ActionResult<{ token:
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
   const input = parsed.data;
   try {
+    // Adicionais marcados: só os que existem na lista atual; vão no topo das observações.
+    if (input.addons?.length) {
+      const list = parseAddons((await getSettings()).addons);
+      const chosen = list.filter((a) => input.addons!.includes(a.name));
+      if (chosen.length) {
+        const line = `Adicionais: ${chosen.map((a) => `${a.name} (${formatBRL(a.price)})`).join(', ')}`;
+        input.notes = [line, input.notes].filter(Boolean).join('\n').slice(0, 500);
+      }
+    }
     await guard('booking', 8, 3600);
     if (!(await allow('booking-phone', hashKey(input.phone), 5, 3600))) throw new Error('RATE_LIMITED');
     const { data, error } = await serviceClient().rpc('create_booking', {

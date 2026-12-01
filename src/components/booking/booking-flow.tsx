@@ -7,6 +7,7 @@ import { ArrowLeft, Check, ChevronRight, Clock, Info, Loader2, ShieldCheck, Spar
 import { submitBooking } from '@/app/agendar/actions';
 import { formatBRL, formatPlainDate, formatTime, maskPhone, normalizePhone, serviceDuration } from '@/lib/format';
 import type { Service } from '@/lib/types';
+import type { Addon } from '@/lib/site';
 import { DateSlotPicker } from './date-slot-picker';
 import { WhatsAppIcon } from '@/components/site/brand-icons';
 
@@ -19,12 +20,14 @@ type Props = {
   hasRules?: boolean;
   /** Sinal pago pelo Pix depois de solicitar (quando a chave Pix está cadastrada). */
   pixDeposit?: string | null;
+  /** Adicionais que a cliente pode marcar (valor combinado no atendimento). */
+  addons?: Addon[];
 };
 
 const STORAGE_KEY = 'rl-booking-draft';
 const STEPS = ['Procedimento', 'Dia e horário', 'Seus dados'];
 
-export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false, pixDeposit = null }: Props) {
+export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, hasRules = false, pixDeposit = null, addons = [] }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -33,6 +36,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [extras, setExtras] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState('');
   const [touched, setTouched] = useState({ name: false, phone: false });
@@ -64,17 +68,18 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
         setName(d.name ?? '');
         setPhone(d.phone ?? '');
         setNotes(d.notes ?? '');
+        if (Array.isArray(d.extras)) setExtras(d.extras.filter((x: unknown) => typeof x === 'string' && addons.some((a) => a.name === x)));
       }
     } catch {}
     setReady(true);
-  }, [initialServiceId, services]);
+  }, [initialServiceId, services, addons]);
 
   useEffect(() => {
     if (!ready) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ serviceId, date, slot, name, phone, notes }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ serviceId, date, slot, name, phone, notes, extras }));
     } catch {}
-  }, [ready, serviceId, date, slot, name, phone, notes]);
+  }, [ready, serviceId, date, slot, name, phone, notes, extras]);
 
   // Ao trocar de etapa: volta ao topo e leva o foco ao título (leitores de tela anunciam a etapa).
   useEffect(() => {
@@ -88,6 +93,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
   }, [step, ready]);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
+  const extrasTotal = addons.filter((a) => extras.includes(a.name)).reduce((t, a) => t + a.price, 0);
   const deposit = service && pixDeposit ? Math.min(Number(pixDeposit), Number(service.price)) : 0;
   const phoneOk = normalizePhone(phone) !== null;
   const nameOk = name.trim().length >= 2;
@@ -124,7 +130,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
     setError(null);
     start(async () => {
       try {
-        const r = await submitBooking({ serviceId: service.id, startsAt: slot, name, phone, notes, consent, website });
+        const r = await submitBooking({ serviceId: service.id, startsAt: slot, name, phone, notes, addons: extras, consent, website });
         if (r.ok && r.data) {
           try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
           router.push(`/agendamento/${r.data.token}?novo=1`);
@@ -258,6 +264,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
             <SummaryRow label="Data" value={formatPlainDate(date)} />
             <SummaryRow label="Horário" value={`${formatTime(slot)} · ${serviceDuration(service)}`} />
             <SummaryRow label="Valor" value={formatBRL(service.price)} strong />
+            {extrasTotal > 0 && <SummaryRow label="Adicionais (pagos no dia)" value={`+ ${formatBRL(extrasTotal)}`} />}
             {deposit > 0 && <SummaryRow label="Sinal pelo Pix (descontado do valor)" value={formatBRL(deposit)} />}
           </div>
 
@@ -279,6 +286,25 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
                 ? <p id="phone-hint" className="mt-1 text-xs text-rose-deep">Confira o número com DDD.</p>
                 : <p id="phone-hint" className="mt-1 text-xs text-muted">Usado só para falar sobre este agendamento.</p>}
             </div>
+            {addons.length > 0 && (
+              <fieldset>
+                <legend className="label">Adicionais <span className="normal-case tracking-normal text-muted">(opcional)</span></legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {addons.map((a) => {
+                    const on = extras.includes(a.name);
+                    return (
+                      <label key={a.name} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${on ? 'border-rose-deep bg-blush/30' : 'border-line bg-white hover:border-rose'}`}>
+                        <input type="checkbox" className="size-4 accent-[#94604f]" checked={on}
+                          onChange={(e) => setExtras((x) => e.target.checked ? [...x, a.name] : x.filter((n) => n !== a.name))} />
+                        <span className="flex-1">{a.name}</span>
+                        <span className="font-medium tabular-nums">{formatBRL(a.price)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="mt-1.5 text-xs text-muted">A profissional vê o que você marcou. O valor é somado no dia do atendimento.</p>
+              </fieldset>
+            )}
             <div>
               <label htmlFor="notes" className="label">Observações <span className="normal-case tracking-normal text-muted">(opcional)</span></label>
               <textarea id="notes" className="field min-h-24 resize-y" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)}
