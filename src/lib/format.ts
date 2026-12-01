@@ -110,16 +110,39 @@ export function maskPhone(v: string) {
 }
 
 /** Mensagem pronta para responder a uma solicitação ainda não confirmada (enviada pela profissional). */
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export function pendingRequestMessage(p: { firstName: string; serviceName: string; startsAt: string; code: string }) {
-  const when = `${formatDateLongYear(p.startsAt)} às ${formatTime(p.startsAt)}`;
   return [
-    `Olá, ${p.firstName}! Recebi seu pedido de horário:`,
+    `Oi, ${p.firstName}! 💅✨`,
+    'Que alegria receber o seu pedido!',
     '',
-    p.serviceName,
-    when,
+    'Já anotei tudo por aqui:',
+    `💖 ${p.serviceName}`,
+    `🗓️ ${capitalize(formatDateLong(p.startsAt))}`,
+    `⏰ ${formatTime(p.startsAt)}`,
     `Código: ${p.code}`,
     '',
-    'Já já confirmo seu horário.',
+    'Daqui a pouquinho eu confirmo o seu horário, tá? 🤍',
+  ].join('\n');
+}
+
+/** Mensagem de confirmação (enviada pela profissional depois de confirmar no painel). */
+export function confirmedMessage(p: {
+  firstName: string; serviceName: string; startsAt: string; code: string; address?: string | null; link?: string | null;
+}) {
+  return [
+    `Oi, ${p.firstName}! 🤍`,
+    'Seu horário está confirmadíssimo! ✨',
+    '',
+    `💅 ${p.serviceName}`,
+    `🗓️ ${capitalize(formatDateLong(p.startsAt))}`,
+    `⏰ ${formatTime(p.startsAt)}`,
+    `Código: ${p.code}`,
+    ...(p.address ? [`📍 ${p.address}`] : []),
+    ...(p.link ? ['', `Se precisar acompanhar, remarcar ou cancelar, é só acessar: ${p.link}`] : []),
+    '',
+    'Mal posso esperar pra deixar suas unhas lindas! Até lá 💕',
   ].join('\n');
 }
 

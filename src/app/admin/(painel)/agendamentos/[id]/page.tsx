@@ -7,7 +7,7 @@ import { env } from '@/lib/env';
 import { uuid } from '@/lib/validation';
 import {
   formatBRL, formatDateLongYear, formatDateShort, formatDateTime, formatDuration, formatPhone, formatTime,
-  METHOD_LABEL, pendingRequestMessage, whatsappLink,
+  METHOD_LABEL, confirmedMessage, pendingRequestMessage, whatsappLink,
 } from '@/lib/format';
 import type { Appointment, Payment } from '@/lib/types';
 import { describeAudit, type AuditRow } from '@/lib/audit';
@@ -52,15 +52,11 @@ export default async function AppointmentPage({ params, searchParams }: { params
   // Mensagem de confirmação pronta para enviar à cliente pelo WhatsApp (1 toque).
   const token = (tokenRow as { public_token?: string } | null)?.public_token;
   const settings = shop as { address_line: string | null } | null;
-  const confirmMsg = [
-    `Olá, ${firstName}! Seu horário está confirmado.`,
-    '',
-    `${a.service_name}`,
-    `${when}`,
-    `Código: ${a.code}`,
-    ...(settings?.address_line ? [`Endereço: ${settings.address_line}`] : []),
-    ...(token ? ['', `Pelo link você acompanha, remarca ou cancela: ${env().SITE_URL.replace(/\/+$/, '')}/agendamento/${token}`] : []),
-  ].join('\n');
+  const confirmMsg = confirmedMessage({
+    firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code,
+    address: settings?.address_line,
+    link: token ? `${env().SITE_URL.replace(/\/+$/, '')}/agendamento/${token}` : null,
+  });
   const phoneE164 = a.clients?.phone ? `55${a.clients.phone}` : null;
   const waConfirm = whatsappLink(phoneE164, confirmMsg);
   const wa = a.status === 'confirmed'

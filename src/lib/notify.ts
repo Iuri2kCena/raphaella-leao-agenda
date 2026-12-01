@@ -1,5 +1,5 @@
 import 'server-only';
-import { formatBRL, formatDateLongYear, formatDayMonth, formatPhone, formatTime, pendingRequestMessage, serviceDuration, whatsappLink } from './format';
+import { confirmedMessage, formatBRL, formatDateLongYear, formatDayMonth, formatPhone, formatTime, pendingRequestMessage, serviceDuration, whatsappLink } from './format';
 
 /**
  * Avisos por e-mail para a proprietária (via API do Resend, sem dependências).
@@ -52,12 +52,8 @@ export async function notifyNewBooking(b: NewBooking) {
   const when = `${formatDateLongYear(b.startsAt)} às ${formatTime(b.startsAt)}`;
   const phone = formatPhone(b.phone);
   // WhatsApp da cliente já com a mensagem pronta (a profissional pode editar antes de enviar).
-  const waText = b.autoConfirmed
-    ? `Olá, ${b.name.split(' ')[0]}! Seu horário de ${b.service?.name ?? 'atendimento'} em ${when} está confirmado. Código: ${b.code}.`
-    : pendingRequestMessage({
-        firstName: b.name.split(' ')[0], serviceName: b.service?.name ?? 'atendimento',
-        startsAt: b.startsAt, code: b.code,
-      });
+  const msg = { firstName: b.name.split(' ')[0], serviceName: b.service?.name ?? 'atendimento', startsAt: b.startsAt, code: b.code };
+  const waText = b.autoConfirmed ? confirmedMessage(msg) : pendingRequestMessage(msg);
   const wa = whatsappLink(`55${b.phone}`, waText) ?? `https://wa.me/55${b.phone}`;
   const panel = cfg.site ? `${cfg.site}/admin` : '';
   const status = b.autoConfirmed ? 'Agendamento confirmado automaticamente' : 'Aguardando a sua confirmação';
